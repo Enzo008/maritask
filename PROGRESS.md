@@ -1,6 +1,6 @@
 # Task Manager - Progreso de Desarrollo
 
-**Última actualización**: 2025-10-07 16:50
+**Última actualización**: 2025-10-07 16:55
 
 ---
 
@@ -52,13 +52,22 @@
 - [x] `src/store/categoryStore.ts` - Zustand store para categorías
 - [x] Actualizado barrel exports
 
+### FASE 4: Integración y Pantallas Funcionales ✅
+- [x] `app/(tabs)/index.tsx` - Today screen integrado con taskStore
+- [x] `app/task/create.tsx` - Formulario de creación de tareas
+- [x] `app/task/[id].tsx` - Pantalla de detalle de tarea
+- [x] FAB para crear tareas
+- [x] Toggle de completado funcional
+- [x] Navegación entre pantallas
+- [x] Snackbar para errores
+
 ## 🔄 EN PROGRESO
 
-### FASE 4: Integración y Pantallas Funcionales
+### FASE 5: Funcionalidades Adicionales
 **Próximos pasos**:
-- [ ] Integrar Today screen con taskStore
-- [ ] Implementar formulario de creación de tareas
-- [ ] Pantalla de detalle de tarea
+- [ ] Pantalla de categorías
+- [ ] Pantalla de calendario
+- [ ] Pantalla de configuración
 
 ### FASE 1.4: Layout Principal y Navegación 
 - [x] `app/_layout.tsx` - Root layout con PaperProvider, SafeAreaProvider, tema dinámico
@@ -105,13 +114,13 @@ src/
 5. ⏳ **Componentes**: UI reutilizable
 6. ## 📊 Estadísticas
 
-- **Archivos creados**: 43
-- **Archivos modificados**: 17
+- **Archivos creados**: 45
+- **Archivos modificados**: 18
 - **Archivos eliminados**: 13 (template Expo)
-- **Líneas de código**: ~5100
-- **Fases completadas**: 1.1 ✅, 1.2 ✅, 1.3 ✅, 1.4 ✅, 2.1 ✅, 2.2 ✅, 3 ✅
-- **Progreso general**: ~50%
-- **Estado**: ✅ CRUD completo, Stores listos, sin errores TypeScript strict mode
+- **Líneas de código**: ~5600
+- **Fases completadas**: 1.1 ✅, 1.2 ✅, 1.3 ✅, 1.4 ✅, 2.1 ✅, 2.2 ✅, 3 ✅, 4 ✅
+- **Progreso general**: ~60%
+- **Estado**: ✅ App funcional con CRUD completo, sin errores TypeScript strict mode
 - Imports absolutos usando alias `@/`
 - Comentarios en inglés, código en inglés
 - Siguiendo reglas de UI, coding, structure, tech, database, product
