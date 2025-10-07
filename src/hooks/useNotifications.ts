@@ -1,22 +1,43 @@
 import * as Notifications from 'expo-notifications';
-
-// TODO: Uncomment when Task type is created in FASE 1.2
-// import type { Task } from '@/types';
+import type { ScheduleNotificationInput } from '@/types';
 
 export const useNotifications = () => {
-  const scheduleTaskNotification = async (task: any) => {
-    await Notifications.scheduleNotificationAsync({
+  const scheduleTaskNotification = async (input: ScheduleNotificationInput) => {
+    const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Recordatorio de tarea',
-        body: task.title,
-        data: { taskId: task.id },
+        title: input.title,
+        body: input.body,
+        data: { taskId: input.taskId, ...input.data },
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
-        date: new Date(task.dueDate),
+        date: input.scheduledAt,
       },
     });
+
+    return notificationId;
   };
 
-  return { scheduleTaskNotification };
+  const cancelTaskNotification = async (notificationId: string) => {
+    await Notifications.cancelScheduledNotificationAsync(notificationId);
+  };
+
+  const cancelAllTaskNotifications = async (taskId: string) => {
+    const scheduledNotifications = await Notifications.getAllScheduledNotificationsAsync();
+    const taskNotifications = scheduledNotifications.filter(
+      (notification) => notification.content.data?.taskId === taskId
+    );
+
+    await Promise.all(
+      taskNotifications.map((notification) =>
+        Notifications.cancelScheduledNotificationAsync(notification.identifier)
+      )
+    );
+  };
+
+  return {
+    scheduleTaskNotification,
+    cancelTaskNotification,
+    cancelAllTaskNotifications,
+  };
 };
