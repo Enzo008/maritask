@@ -1,0 +1,191 @@
+/**
+ * Category Detail Screen
+ * View all tasks in a category and manage the category
+ */
+
+import React, { useEffect, useState, useCallback } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Text, FAB, useTheme, Snackbar } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { getCategoryById } from '@/services/database/categoryService';
+import { getTasksWithCategory } from '@/services/database/taskService';
+import { useTaskStore } from '@/store/taskStore';
+import { TaskList } from '@/components/tasks/TaskList';
+import { LoadingSpinner, ErrorMessage } from '@/components/ui';
+import { spacing } from '@/constants/spacing';
+import { iconSize } from '@/constants/dimensions';
+import type { Category, TaskWithCategory } from '@/types';
+
+export default function CategoryDetailScreen() {
+  const theme = useTheme();
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+
+  const [category, setCategory] = useState<Category | null>(null);
+  const [tasks, setTasks] = useState<TaskWithCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const toggleTaskCompletion = useTaskStore((state) => state.toggleTaskCompletion);
+
+  useEffect(() => {
+    loadCategoryData();
+  }, [id]);
+
+  const loadCategoryData = async () => {
+    if (!id) return;
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const [categoryData, tasksData] = await Promise.all([
+        getCategoryById(id),
+        getTasksWithCategory({ categoryId: id }),
+      ]);
+
+      if (categoryData) {
+        setCategory(categoryData);
+        setTasks(tasksData);
+      } else {
+        setError('Category not found');
+      }
+    } catch (err) {
+      setError('Failed to load category');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleToggle = useCallback(async (taskId: string) => {
+    try {
+      await toggleTaskCompletion(taskId);
+      await loadCategoryData(); // Reload to update counts
+    } catch (err) {
+      setError('Failed to update task');
+    }
+  }, [toggleTaskCompletion]);
+
+  const handleTaskPress = useCallback((taskId: string) => {
+    router.push(`/task/${taskId}` as any);
+  }, [router]);
+
+  const handleCreateTask = useCallback(() => {
+    router.push(`/task/create?categoryId=${id}` as any);
+  }, [router, id]);
+
+
+  if (loading) {
+    return <LoadingSpinner fullScreen message="Loading category..." />;
+  }
+
+  if (error && !category) {
+    return (
+      <ErrorMessage
+        message={error}
+        onRetry={loadCategoryData}
+      />
+    );
+  }
+
+  if (!category) {
+    return null;
+  }
+
+  const activeTasks = tasks.filter(t => t.status !== 'completed' && t.status !== 'archived');
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.headerContent}>
+          <View style={[styles.iconContainer, { backgroundColor: `${category.color}20` }]}>
+            <MaterialCommunityIcons
+              name={category.icon as any}
+              size={iconSize.xl}
+              color={category.color}
+            />
+          </View>
+          <View style={styles.headerInfo}>
+            <Text variant="headlineMedium" style={styles.title}>
+              {category.name}
+            </Text>
+            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+              {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
+              {activeTasks.length > 0 && ` • ${activeTasks.length} active`}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Task List */}
+      <TaskList
+        tasks={tasks}
+        onToggle={handleToggle}
+        onPress={handleTaskPress}
+        loading={loading}
+        emptyTitle="No tasks in this category"
+        emptyDescription="Create a task to get started"
+        emptyActionLabel="Create Task"
+        onEmptyAction={handleCreateTask}
+        showCategory={false}
+        testID="category-task-list"
+      />
+
+      {/* FAB for creating tasks */}
+      <FAB
+        icon="plus"
+        style={[styles.fab, { backgroundColor: category.color }]}
+        onPress={handleCreateTask}
+        label="New Task"
+      />
+
+      {/* Error Snackbar */}
+      <Snackbar
+        visible={!!error}
+        onDismiss={() => setError('')}
+        duration={3000}
+        action={{
+          label: 'Dismiss',
+          onPress: () => setError(''),
+        }}>
+        {error}
+      </Snackbar>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  header: {
+    padding: spacing.md,
+    paddingBottom: spacing.sm,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  iconContainer: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerInfo: {
+    flex: 1,
+  },
+  title: {
+    marginBottom: spacing.xs,
+  },
+  fab: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.md,
+  },
+});
