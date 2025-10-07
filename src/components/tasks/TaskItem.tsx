@@ -49,24 +49,22 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
   const isCompleted = task.status === 'completed';
   const isOverdue = task.dueDate && new Date(task.dueDate) < new Date() && !isCompleted;
 
-  const formatDueDate = (): string | null => {
-    if (!task.dueDate) return null;
-    
-    const date = new Date(task.dueDate);
+  const formatCreatedDate = (): string => {
+    const date = new Date(task.createdAt);
     const today = new Date();
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
 
     if (date.toDateString() === today.toDateString()) {
-      return task.dueTime ? `Today at ${task.dueTime}` : 'Today';
-    } else if (date.toDateString() === tomorrow.toDateString()) {
-      return task.dueTime ? `Tomorrow at ${task.dueTime}` : 'Tomorrow';
+      return 'Created today';
+    } else if (date.toDateString() === yesterday.toDateString()) {
+      return 'Created yesterday';
     } else {
-      return format(date, 'MMM d, yyyy');
+      return `Created ${format(date, 'MMM d, yyyy')}`;
     }
   };
 
-  const dueDateText = formatDueDate();
+  const createdDateText = formatCreatedDate();
 
   return (
     <Card
@@ -141,19 +139,30 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
               </View>
             )}
 
-            {dueDateText && (
+            <View style={styles.dueDateContainer}>
+              <MaterialCommunityIcons
+                name="clock-outline"
+                size={iconSize.xs}
+                color={theme.colors.onSurfaceVariant}
+              />
+              <Text
+                variant="labelSmall"
+                style={{ color: theme.colors.onSurfaceVariant }}>
+                {createdDateText}
+              </Text>
+            </View>
+            
+            {isOverdue && (
               <View style={styles.dueDateContainer}>
                 <MaterialCommunityIcons
-                  name="calendar"
+                  name="alert-circle"
                   size={iconSize.xs}
-                  color={isOverdue ? theme.colors.error : theme.colors.onSurfaceVariant}
+                  color={theme.colors.error}
                 />
                 <Text
                   variant="labelSmall"
-                  style={{
-                    color: isOverdue ? theme.colors.error : theme.colors.onSurfaceVariant,
-                  }}>
-                  {dueDateText}
+                  style={{ color: theme.colors.error }}>
+                  Overdue
                 </Text>
               </View>
             )}

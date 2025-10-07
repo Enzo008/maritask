@@ -149,8 +149,15 @@ export default function TaskDetailScreen() {
         {/* Actions */}
         <View style={styles.actions}>
           <Button
-            onPress={handleToggle}
+            onPress={() => router.push(`/task/edit/${task.id}` as any)}
             variant="filled"
+            style={styles.actionButton}>
+            Edit Task
+          </Button>
+          
+          <Button
+            onPress={handleToggle}
+            variant="outlined"
             style={styles.actionButton}>
             {task.status === 'completed' ? 'Mark Incomplete' : 'Mark Complete'}
           </Button>
