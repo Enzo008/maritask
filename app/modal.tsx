@@ -1,17 +1,24 @@
-import { Link } from 'expo-router';
-import { StyleSheet } from 'react-native';
-
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Text, Button, useTheme } from 'react-native-paper';
+import { useRouter } from 'expo-router';
 
 export default function ModalScreen() {
+  const theme = useTheme();
+  const router = useRouter();
+
   return (
-    <ThemedView style={styles.container}>
-      <ThemedText type="title">This is a modal</ThemedText>
-      <Link href="/" dismissTo style={styles.link}>
-        <ThemedText type="link">Go to home screen</ThemedText>
-      </Link>
-    </ThemedView>
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <Text variant="headlineMedium" style={styles.title}>
+        Modal Screen
+      </Text>
+      <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+        This is a placeholder modal screen.
+      </Text>
+      <Button mode="contained" onPress={() => router.back()} style={styles.button}>
+        Go Back
+      </Button>
+    </View>
   );
 }
 
@@ -22,8 +29,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 20,
   },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
+  title: {
+    marginBottom: 16,
+  },
+  button: {
+    marginTop: 24,
   },
 });
