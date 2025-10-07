@@ -7,7 +7,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text, FAB, useTheme, Snackbar } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { getCategoryById } from '@/services/database/categoryService';
 import { getTasksWithCategory } from '@/services/database/taskService';
@@ -97,9 +97,16 @@ export default function CategoryDetailScreen() {
   const activeTasks = tasks.filter(t => t.status !== 'completed' && t.status !== 'archived');
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      {/* Header */}
-      <View style={styles.header}>
+    <>
+      <Stack.Screen 
+        options={{
+          title: category?.name || 'Category',
+          headerShown: true,
+        }}
+      />
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+        {/* Header */}
+        <View style={styles.header}>
         <View style={styles.headerContent}>
           <View style={[styles.iconContainer, { backgroundColor: `${category.color}20` }]}>
             <MaterialCommunityIcons
@@ -142,18 +149,19 @@ export default function CategoryDetailScreen() {
         label="New Task"
       />
 
-      {/* Error Snackbar */}
-      <Snackbar
-        visible={!!error}
-        onDismiss={() => setError('')}
-        duration={3000}
-        action={{
-          label: 'Dismiss',
-          onPress: () => setError(''),
-        }}>
-        {error}
-      </Snackbar>
-    </SafeAreaView>
+        {/* Error Snackbar */}
+        <Snackbar
+          visible={!!error}
+          onDismiss={() => setError('')}
+          duration={3000}
+          action={{
+            label: 'Dismiss',
+            onPress: () => setError(''),
+          }}>
+          {error}
+        </Snackbar>
+      </SafeAreaView>
+    </>
   );
 }
 
