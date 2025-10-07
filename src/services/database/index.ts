@@ -6,6 +6,8 @@
 export * from './connection';
 export * from './migrations';
 export * from './schema';
+export * from './taskService';
+export * from './categoryService';
 
 // Re-export main functions
 export {
@@ -33,3 +35,28 @@ export {
   CREATE_TASK_ATTACHMENTS_TABLE,
   CREATE_SETTINGS_TABLE,
 } from './schema';
+
+// Task Service
+export {
+  createTask,
+  getTaskById,
+  getAllTasks,
+  getTasksWithCategory,
+  updateTask,
+  deleteTask,
+  toggleTaskCompletion,
+  getSubtasks,
+  getTasksDueToday,
+  getOverdueTasks,
+} from './taskService';
+
+// Category Service
+export {
+  createCategory,
+  getCategoryById,
+  getAllCategories,
+  getCategoriesWithCount,
+  updateCategory,
+  deleteCategory,
+  reorderCategories,
+} from './categoryService';

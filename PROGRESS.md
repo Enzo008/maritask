@@ -1,6 +1,6 @@
 # Task Manager - Progreso de Desarrollo
 
-**Última actualización**: 2025-10-07 16:45
+**Última actualización**: 2025-10-07 16:50
 
 ---
 
@@ -45,13 +45,20 @@
 - [x] `src/components/tasks/StatusBadge.tsx` - Status badge
 - [x] `src/components/tasks/index.ts` - Barrel export
 
+### FASE 3: Stores y Servicios CRUD ✅
+- [x] `src/services/database/taskService.ts` - CRUD completo para tareas con filtros
+- [x] `src/services/database/categoryService.ts` - CRUD completo para categorías
+- [x] `src/store/taskStore.ts` - Zustand store con selectors optimizados
+- [x] `src/store/categoryStore.ts` - Zustand store para categorías
+- [x] Actualizado barrel exports
+
 ## 🔄 EN PROGRESO
 
-### FASE 3: Stores y Servicios CRUD
-**Próximos archivos**:
-- [ ] `src/services/database/taskService.ts`
-- [ ] `src/services/database/categoryService.ts`
-- [ ] `src/store/taskStore.ts`
+### FASE 4: Integración y Pantallas Funcionales
+**Próximos pasos**:
+- [ ] Integrar Today screen con taskStore
+- [ ] Implementar formulario de creación de tareas
+- [ ] Pantalla de detalle de tarea
 
 ### FASE 1.4: Layout Principal y Navegación 
 - [x] `app/_layout.tsx` - Root layout con PaperProvider, SafeAreaProvider, tema dinámico
@@ -73,7 +80,7 @@
 ```
 src/
 ├── constants/ ✅
-├── store/ ✅
+├── store/ ✅ (3 stores)
 ├── hooks/ ✅
 ├── types/ ✅
 ├── components/
@@ -87,7 +94,7 @@ src/
 │   ├── search/
 │   └── filters/
 ├── services/
-│   ├── database/ ✅
+│   ├── database/ ✅ (CRUD completo)
 │   ├── notifications/
 │   └── storage/
 └── utils/
@@ -98,13 +105,13 @@ src/
 5. ⏳ **Componentes**: UI reutilizable
 6. ## 📊 Estadísticas
 
-- **Archivos creados**: 39
-- **Archivos modificados**: 15
+- **Archivos creados**: 43
+- **Archivos modificados**: 17
 - **Archivos eliminados**: 13 (template Expo)
-- **Líneas de código**: ~3900
-- **Fases completadas**: 1.1 ✅, 1.2 ✅, 1.3 ✅, 1.4 ✅, 2.1 ✅, 2.2 ✅
-- **Progreso general**: ~40%
-- **Estado**: ✅ App corriendo, Task components listos, sin errores TypeScript strict mode
+- **Líneas de código**: ~5100
+- **Fases completadas**: 1.1 ✅, 1.2 ✅, 1.3 ✅, 1.4 ✅, 2.1 ✅, 2.2 ✅, 3 ✅
+- **Progreso general**: ~50%
+- **Estado**: ✅ CRUD completo, Stores listos, sin errores TypeScript strict mode
 - Imports absolutos usando alias `@/`
 - Comentarios en inglés, código en inglés
 - Siguiendo reglas de UI, coding, structure, tech, database, product
