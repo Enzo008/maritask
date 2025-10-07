@@ -4,11 +4,13 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, ScrollView, Pressable } from 'react-native';
+import { StyleSheet, View, ScrollView, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
 import { Text, useTheme, SegmentedButtons } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { format } from 'date-fns';
 import { useTaskStore } from '@/store/taskStore';
 import { useCategoryStore } from '@/store/categoryStore';
 import { Button, Input } from '@/components/ui';
@@ -20,17 +22,21 @@ import { DEFAULT_TASK_PRIORITY, DEFAULT_TASK_STATUS } from '@/types';
 export default function CreateTaskScreen() {
   const theme = useTheme();
   const router = useRouter();
-  const { categoryId } = useLocalSearchParams<{ categoryId?: string }>();
+  const { categoryId, selectedDate } = useLocalSearchParams<{ categoryId?: string; selectedDate?: string }>();
   
   const createTask = useTaskStore((state) => state.createTask);
   const categories = useCategoryStore((state) => state.categories);
   const fetchCategories = useCategoryStore((state) => state.fetchCategories);
 
+  // Initialize due date from params or today
+  const initialDate = selectedDate ? new Date(selectedDate) : new Date();
+  
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(categoryId || null);
   const [priority, setPriority] = useState<TaskPriority>(DEFAULT_TASK_PRIORITY);
-  const [dueDate, setDueDate] = useState(new Date().toISOString().split('T')[0]);
+  const [dueDate, setDueDate] = useState(initialDate);
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -51,7 +57,7 @@ export default function CreateTaskScreen() {
       const input: CreateTaskInput = {
         title: title.trim(),
         description: description.trim() || null,
-        dueDate: dueDate,
+        dueDate: format(dueDate, 'yyyy-MM-dd'),
         dueTime: null,
         priority: priority,
         status: DEFAULT_TASK_STATUS,
@@ -70,9 +76,23 @@ export default function CreateTaskScreen() {
     }
   };
 
+  const onDateChange = (_event: any, selectedDate?: Date) => {
+    setShowDatePicker(Platform.OS === 'ios');
+    if (selectedDate) {
+      setDueDate(selectedDate);
+    }
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <ScrollView style={styles.content}>
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={100}>
+        <ScrollView 
+          style={styles.content}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled">
         <Text variant="headlineMedium" style={styles.title}>
           New Task
         </Text>
@@ -154,37 +174,52 @@ export default function CreateTaskScreen() {
           </ScrollView>
         </View>
 
-        {/* Due Date */}
-        <View style={styles.section}>
-          <Text variant="titleMedium" style={styles.sectionTitle}>
-            Due Date
-          </Text>
-          <Input
-            label="Date"
-            value={dueDate}
-            onChangeText={setDueDate}
-            placeholder="YYYY-MM-DD"
-          />
-        </View>
+          {/* Due Date */}
+          <View style={styles.section}>
+            <Text variant="titleMedium" style={styles.sectionTitle}>
+              Due Date
+            </Text>
+            <Pressable
+              style={styles.dateButton}
+              onPress={() => setShowDatePicker(true)}>
+              <MaterialCommunityIcons
+                name="calendar"
+                size={iconSize.md}
+                color={theme.colors.primary}
+              />
+              <Text variant="bodyLarge">
+                {format(dueDate, 'EEEE, MMMM d, yyyy')}
+              </Text>
+            </Pressable>
+            {showDatePicker && (
+              <DateTimePicker
+                value={dueDate}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={onDateChange}
+              />
+            )}
+          </View>
 
-        {/* Actions */}
-        <View style={styles.actions}>
-          <Button
-            onPress={() => router.back()}
-            variant="outlined"
-            style={styles.button}>
-            Cancel
-          </Button>
-          <Button
-            onPress={handleCreate}
-            variant="filled"
-            loading={loading}
-            disabled={loading}
-            style={styles.button}>
-            Create Task
-          </Button>
-        </View>
-      </ScrollView>
+          {/* Actions */}
+          <View style={styles.actions}>
+            <Button
+              onPress={() => router.back()}
+              variant="outlined"
+              style={styles.button}>
+              Cancel
+            </Button>
+            <Button
+              onPress={handleCreate}
+              variant="filled"
+              loading={loading}
+              disabled={loading}
+              style={styles.button}>
+              Create Task
+            </Button>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -196,6 +231,9 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     padding: spacing.md,
+  },
+  scrollContent: {
+    paddingBottom: spacing.xxl,
   },
   title: {
     marginBottom: spacing.lg,
@@ -220,6 +258,16 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderWidth: 1,
     borderColor: '#E0E0E0',
+  },
+  dateButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    backgroundColor: 'transparent',
   },
   actions: {
     flexDirection: 'row',

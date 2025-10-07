@@ -40,7 +40,8 @@ export default function TodayScreen() {
 
   // Handle create task
   const handleCreateTask = useCallback(() => {
-    router.push('/task/create' as any);
+    const today = new Date().toISOString().split('T')[0];
+    router.push(`/task/create?selectedDate=${today}` as any);
   }, [router]);
 
   // Get today's date formatted

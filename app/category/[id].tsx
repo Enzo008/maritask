@@ -73,7 +73,8 @@ export default function CategoryDetailScreen() {
   }, [router]);
 
   const handleCreateTask = useCallback(() => {
-    router.push(`/task/create?categoryId=${id}` as any);
+    const today = new Date().toISOString().split('T')[0];
+    router.push(`/task/create?categoryId=${id}&selectedDate=${today}` as any);
   }, [router, id]);
 
 

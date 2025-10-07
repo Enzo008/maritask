@@ -49,8 +49,9 @@ export default function CalendarScreen() {
   }, [router]);
 
   const handleCreateTask = useCallback(() => {
-    router.push('/task/create' as any);
-  }, [router]);
+    const dateString = format(selectedDate, 'yyyy-MM-dd');
+    router.push(`/task/create?selectedDate=${dateString}` as any);
+  }, [router, selectedDate]);
 
   // Navigation handlers
   const goToPreviousWeek = () => setSelectedDate(subWeeks(selectedDate, 1));
