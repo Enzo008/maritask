@@ -1,0 +1,147 @@
+/**
+ * Database Migrations
+ * Version-controlled schema changes
+ */
+
+import type { Migration, DatabaseConnection } from '@/types';
+import { SCHEMA_SQL } from './schema';
+
+// Migration Version 1: Initial Schema
+const MIGRATION_V1: Migration = {
+  version: 1,
+  description: 'Initial database schema',
+  sql: SCHEMA_SQL,
+};
+
+// Future migrations will be added here
+// Example:
+// const MIGRATION_V2: Migration = {
+//   version: 2,
+//   description: 'Add tags support',
+//   sql: [
+//     'CREATE TABLE IF NOT EXISTS tags (...)',
+//     'CREATE TABLE IF NOT EXISTS task_tags (...)',
+//   ],
+// };
+
+// All migrations in order
+export const MIGRATIONS: Migration[] = [
+  MIGRATION_V1,
+  // Add future migrations here
+];
+
+/**
+ * Get current database version
+ */
+export async function getCurrentVersion(db: DatabaseConnection): Promise<number> {
+  try {
+    const result = await db.getFirstAsync<{ version: number }>(
+      'SELECT MAX(version) as version FROM migration_history'
+    );
+    return result?.version ?? 0;
+  } catch (error) {
+    // Migration history table doesn't exist yet
+    return 0;
+  }
+}
+
+/**
+ * Set database version
+ */
+async function setVersion(
+  db: DatabaseConnection,
+  version: number,
+  description: string
+): Promise<void> {
+  await db.runAsync(
+    'INSERT INTO migration_history (version, description) VALUES (?, ?)',
+    [version, description]
+  );
+}
+
+/**
+ * Run all pending migrations
+ */
+export async function runMigrations(db: DatabaseConnection): Promise<void> {
+  const currentVersion = await getCurrentVersion(db);
+  
+  console.log(`Current database version: ${currentVersion}`);
+  
+  // Get pending migrations
+  const pendingMigrations = MIGRATIONS.filter(
+    (migration) => migration.version > currentVersion
+  );
+  
+  if (pendingMigrations.length === 0) {
+    console.log('Database is up to date');
+    return;
+  }
+  
+  console.log(`Running ${pendingMigrations.length} pending migration(s)...`);
+  
+  // Run each migration in a transaction
+  for (const migration of pendingMigrations) {
+    console.log(`Applying migration ${migration.version}: ${migration.description}`);
+    
+    try {
+      // Execute all SQL statements in the migration
+      for (const sql of migration.sql) {
+        await db.execAsync(sql);
+      }
+      
+      // Record migration in history
+      await setVersion(db, migration.version, migration.description);
+      
+      console.log(`Migration ${migration.version} completed successfully`);
+    } catch (error) {
+      console.error(`Migration ${migration.version} failed:`, error);
+      throw new Error(
+        `Failed to apply migration ${migration.version}: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
+    }
+  }
+  
+  console.log('All migrations completed successfully');
+}
+
+/**
+ * Reset database (drop all tables and re-run migrations)
+ * WARNING: This will delete all data!
+ */
+export async function resetDatabase(db: DatabaseConnection): Promise<void> {
+  console.warn('Resetting database - all data will be lost!');
+  
+  // Drop all tables
+  await db.execAsync(`
+    DROP TABLE IF EXISTS migration_history;
+    DROP TABLE IF EXISTS notifications;
+    DROP TABLE IF EXISTS task_attachments;
+    DROP TABLE IF EXISTS tasks;
+    DROP TABLE IF EXISTS categories;
+    DROP TABLE IF EXISTS settings;
+  `);
+  
+  // Re-run all migrations
+  await runMigrations(db);
+  
+  console.log('Database reset completed');
+}
+
+/**
+ * Get migration history
+ */
+export async function getMigrationHistory(
+  db: DatabaseConnection
+): Promise<Array<{ version: number; description: string; applied_at: string }>> {
+  try {
+    const result = await db.getAllAsync<{
+      version: number;
+      description: string;
+      applied_at: string;
+    }>('SELECT * FROM migration_history ORDER BY version ASC');
+    
+    return result;
+  } catch (error) {
+    return [];
+  }
+}
