@@ -1,6 +1,6 @@
 # Task Manager - Progreso de Desarrollo
 
-**Última actualización**: 2025-10-07 16:42
+**Última actualización**: 2025-10-07 16:45
 
 ---
 
@@ -38,13 +38,20 @@
 - [x] `src/components/ui/ErrorMessage.tsx` - Error display con retry
 - [x] `src/components/ui/index.ts` - Barrel export
 
+### FASE 2.2: Componentes de Tareas ✅
+- [x] `src/components/tasks/TaskItem.tsx` - Task item con checkbox, badges, meta info
+- [x] `src/components/tasks/TaskList.tsx` - Optimized FlatList con empty state
+- [x] `src/components/tasks/PriorityBadge.tsx` - Priority badge con colores
+- [x] `src/components/tasks/StatusBadge.tsx` - Status badge
+- [x] `src/components/tasks/index.ts` - Barrel export
+
 ## 🔄 EN PROGRESO
 
-### FASE 2.2: Componentes de Tareas
+### FASE 3: Stores y Servicios CRUD
 **Próximos archivos**:
-- [ ] `src/components/tasks/TaskItem.tsx`
-- [ ] `src/components/tasks/TaskList.tsx`
-- [ ] `src/components/tasks/PriorityBadge.tsx`
+- [ ] `src/services/database/taskService.ts`
+- [ ] `src/services/database/categoryService.ts`
+- [ ] `src/store/taskStore.ts`
 
 ### FASE 1.4: Layout Principal y Navegación 
 - [x] `app/_layout.tsx` - Root layout con PaperProvider, SafeAreaProvider, tema dinámico
@@ -71,7 +78,7 @@ src/
 ├── types/ ✅
 ├── components/
 │   ├── ui/ ✅
-│   ├── tasks/
+│   ├── tasks/ ✅
 │   ├── calendar/
 │   ├── forms/
 │   ├── navigation/
@@ -91,13 +98,13 @@ src/
 5. ⏳ **Componentes**: UI reutilizable
 6. ## 📊 Estadísticas
 
-- **Archivos creados**: 34
-- **Archivos modificados**: 14
+- **Archivos creados**: 39
+- **Archivos modificados**: 15
 - **Archivos eliminados**: 13 (template Expo)
-- **Líneas de código**: ~3200
-- **Fases completadas**: 1.1 ✅, 1.2 ✅, 1.3 ✅, 1.4 ✅, 2.1 ✅
-- **Progreso general**: ~35%
-- **Estado**: ✅ App corriendo, UI components listos, sin errores TypeScript strict mode
+- **Líneas de código**: ~3900
+- **Fases completadas**: 1.1 ✅, 1.2 ✅, 1.3 ✅, 1.4 ✅, 2.1 ✅, 2.2 ✅
+- **Progreso general**: ~40%
+- **Estado**: ✅ App corriendo, Task components listos, sin errores TypeScript strict mode
 - Imports absolutos usando alias `@/`
 - Comentarios en inglés, código en inglés
 - Siguiendo reglas de UI, coding, structure, tech, database, product
