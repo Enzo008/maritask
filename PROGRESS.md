@@ -1,6 +1,6 @@
 # Task Manager - Progreso de Desarrollo
 
-**Última actualización**: 2025-10-07 16:38
+**Última actualización**: 2025-10-07 16:42
 
 ---
 
@@ -29,13 +29,22 @@
 - [x] `src/services/database/connection.ts` - Singleton de conexión con transacciones
 - [x] `src/services/database/index.ts` - Barrel export
 
+### FASE 2.1: Componentes UI Base ✅
+- [x] `src/components/ui/Button.tsx` - Button con variantes (filled, outlined, text, elevated)
+- [x] `src/components/ui/Input.tsx` - Text input con validación y helper text
+- [x] `src/components/ui/Card.tsx` - Card container con variantes
+- [x] `src/components/ui/LoadingSpinner.tsx` - Loading indicator
+- [x] `src/components/ui/EmptyState.tsx` - Empty state placeholder
+- [x] `src/components/ui/ErrorMessage.tsx` - Error display con retry
+- [x] `src/components/ui/index.ts` - Barrel export
+
 ## 🔄 EN PROGRESO
 
-### FASE 2: Componentes UI Base
+### FASE 2.2: Componentes de Tareas
 **Próximos archivos**:
-- [ ] `src/components/ui/Button.tsx`
-- [ ] `src/components/ui/Input.tsx`
-- [ ] `src/components/ui/Card.tsx`
+- [ ] `src/components/tasks/TaskItem.tsx`
+- [ ] `src/components/tasks/TaskList.tsx`
+- [ ] `src/components/tasks/PriorityBadge.tsx`
 
 ### FASE 1.4: Layout Principal y Navegación 
 - [x] `app/_layout.tsx` - Root layout con PaperProvider, SafeAreaProvider, tema dinámico
@@ -61,7 +70,7 @@ src/
 ├── hooks/ ✅
 ├── types/ ✅
 ├── components/
-│   ├── ui/
+│   ├── ui/ ✅
 │   ├── tasks/
 │   ├── calendar/
 │   ├── forms/
@@ -82,13 +91,13 @@ src/
 5. ⏳ **Componentes**: UI reutilizable
 6. ## 📊 Estadísticas
 
-- **Archivos creados**: 27
-- **Archivos modificados**: 13
+- **Archivos creados**: 34
+- **Archivos modificados**: 14
 - **Archivos eliminados**: 13 (template Expo)
-- **Líneas de código**: ~2600
-- **Fases completadas**: 1.1 ✅, 1.2 ✅, 1.3 ✅, 1.4 ✅
-- **Progreso general**: ~30%
-- **Estado**: ✅ App corriendo, Base de datos lista, sin errores TypeScript strict mode
+- **Líneas de código**: ~3200
+- **Fases completadas**: 1.1 ✅, 1.2 ✅, 1.3 ✅, 1.4 ✅, 2.1 ✅
+- **Progreso general**: ~35%
+- **Estado**: ✅ App corriendo, UI components listos, sin errores TypeScript strict mode
 - Imports absolutos usando alias `@/`
 - Comentarios en inglés, código en inglés
 - Siguiendo reglas de UI, coding, structure, tech, database, product
