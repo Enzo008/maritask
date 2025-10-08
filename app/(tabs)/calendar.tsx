@@ -62,23 +62,23 @@ export default function CalendarScreen() {
   const weekEnd = endOfWeek(selectedDate, { weekStartsOn: 1 });
   const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
-  // Get tasks for selected date (Day view)
+  // Get tasks for selected date (Day view) - filter by startDate
   const tasksForSelectedDate = tasks.filter(task => 
-    task.dueDate && isSameDay(parseISO(task.dueDate), selectedDate)
+    task.startDate && isSameDay(parseISO(task.startDate), selectedDate)
   );
 
-  // Get tasks for week (Week view)
+  // Get tasks for week (Week view) - filter by startDate
   const tasksForWeek = tasks.filter(task => {
-    if (!task.dueDate) return false;
-    const taskDate = parseISO(task.dueDate);
+    if (!task.startDate) return false;
+    const taskDate = parseISO(task.startDate);
     return taskDate >= weekStart && taskDate <= weekEnd;
   });
 
-  // Create marked dates for calendar
+  // Create marked dates for calendar - use startDate
   const selectedDateString = format(selectedDate, 'yyyy-MM-dd');
   const markedDates = tasks.reduce((acc, task) => {
-    if (task.dueDate) {
-      const dateKey = task.dueDate;
+    if (task.startDate) {
+      const dateKey = task.startDate;
       if (!acc[dateKey]) {
         acc[dateKey] = { marked: true, dotColor: theme.colors.primary };
       }
@@ -165,7 +165,7 @@ export default function CalendarScreen() {
             <View style={styles.weekDays}>
               {weekDays.map((day) => {
                 const dayTasks = tasks.filter(task => 
-                  task.dueDate && isSameDay(parseISO(task.dueDate), day)
+                  task.startDate && isSameDay(parseISO(task.startDate), day)
                 );
                 const isSelected = isSameDay(day, selectedDate);
                 return (

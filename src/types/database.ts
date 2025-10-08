@@ -10,6 +10,7 @@ export interface TaskRow {
   id: string;
   title: string;
   description: string | null;
+  start_date: string;
   due_date: string | null;
   due_time: string | null;
   priority: number;

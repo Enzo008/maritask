@@ -47,6 +47,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
   }, [task.id, onPress]);
 
   const isCompleted = task.status === 'completed';
+  // Overdue if dueDate exists and is past, and task not completed
   const isOverdue = task.dueDate && new Date(task.dueDate) < new Date() && !isCompleted;
 
   const formatCreatedDate = (): string => {

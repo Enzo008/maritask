@@ -21,6 +21,7 @@ function mapRowToTask(row: TaskRow): Task {
     id: row.id,
     title: row.title,
     description: row.description,
+    startDate: row.start_date,
     dueDate: row.due_date,
     dueTime: row.due_time,
     priority: row.priority as 1 | 2 | 3 | 4,
@@ -53,13 +54,14 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
   try {
     await db.runAsync(
       `INSERT INTO tasks (
-        id, title, description, due_date, due_time, priority, status,
+        id, title, description, start_date, due_date, due_time, priority, status,
         category_id, parent_task_id, is_recurring, recurrence_pattern
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         input.title,
         input.description,
+        input.startDate,
         input.dueDate,
         input.dueTime,
         input.priority,
@@ -390,11 +392,35 @@ export async function getSubtasks(parentTaskId: string): Promise<Task[]> {
 }
 
 /**
- * Get tasks due today
+ * Get tasks starting today (planned for today)
  */
 export async function getTasksDueToday(): Promise<TaskWithCategory[]> {
+  const db = await getDatabase();
   const today = new Date().toISOString().split('T')[0];
-  return getTasksWithCategory({ dueDate: today, status: ['todo', 'in_progress'] });
+
+  try {
+    const query = `
+      SELECT 
+        t.*,
+        c.name as category_name,
+        c.color as category_color
+      FROM tasks t
+      LEFT JOIN categories c ON t.category_id = c.id
+      WHERE date(t.start_date) = date(?)
+        AND t.status IN ('todo', 'in_progress')
+      ORDER BY t.priority DESC, t.created_at ASC
+    `;
+
+    const rows = await db.getAllAsync(query, [today]);
+    return rows.map((row: any) => ({
+      ...mapRowToTask(row),
+      categoryName: row.category_name,
+      categoryColor: row.category_color,
+    }));
+  } catch (error) {
+    console.error('TaskService.getTasksDueToday error:', error);
+    throw new Error('Failed to fetch tasks for today');
+  }
 }
 
 /**

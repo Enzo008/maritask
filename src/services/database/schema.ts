@@ -9,6 +9,7 @@ export const CREATE_TASKS_TABLE = `
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL CHECK(length(title) > 0 AND length(title) <= 255),
     description TEXT,
+    start_date TEXT NOT NULL,
     due_date TEXT,
     due_time TEXT,
     priority INTEGER NOT NULL DEFAULT 2 CHECK(priority IN (1, 2, 3, 4)),
@@ -26,6 +27,7 @@ export const CREATE_TASKS_TABLE = `
 
 // Tasks Indexes
 export const CREATE_TASKS_INDEXES = [
+  'CREATE INDEX IF NOT EXISTS idx_tasks_start_date ON tasks(start_date);',
   'CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date);',
   'CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);',
   'CREATE INDEX IF NOT EXISTS idx_tasks_category_id ON tasks(category_id);',

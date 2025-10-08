@@ -26,7 +26,8 @@ export interface Task {
   id: string;
   title: string;
   description: string | null;
-  dueDate: string | null; // ISO 8601 date string
+  startDate: string; // ISO 8601 date string - When you plan to DO the task (for filtering)
+  dueDate: string | null; // ISO 8601 date string - Deadline (optional)
   dueTime: string | null; // HH:MM format
   priority: TaskPriority;
   status: TaskStatus;
@@ -35,8 +36,8 @@ export interface Task {
   isRecurring: boolean;
   recurrencePattern: RecurrencePattern | null;
   completedAt: string | null; // ISO 8601 datetime string
-  createdAt: string; // ISO 8601 datetime string
-  updatedAt: string; // ISO 8601 datetime string
+  createdAt: string; // ISO 8601 datetime string - Audit: when task was created
+  updatedAt: string; // ISO 8601 datetime string - Audit: last modification
   sortOrder: number;
 }
 

@@ -59,7 +59,8 @@ export default function CreateTaskScreen() {
       const input: CreateTaskInput = {
         title: title.trim(),
         description: description.trim() || null,
-        dueDate: format(dueDate, 'yyyy-MM-dd'),
+        startDate: format(dueDate, 'yyyy-MM-dd'), // Start date = when you plan to do it
+        dueDate: null, // Deadline is optional for now
         dueTime: null,
         priority: priority,
         status: DEFAULT_TASK_STATUS,
@@ -179,16 +180,16 @@ export default function CreateTaskScreen() {
           </ScrollView>
         </View>
 
-          {/* Due Date */}
+          {/* Start Date */}
           <View style={styles.section}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
-              Due Date
+              Start Date (When to do it)
             </Text>
             <Pressable
               style={styles.dateButton}
               onPress={() => setShowDatePicker(true)}>
               <MaterialCommunityIcons
-                name="calendar"
+                name="calendar-start"
                 size={iconSize.md}
                 color={theme.colors.primary}
               />
