@@ -30,5 +30,8 @@ export type { SearchBarProps } from './SearchBar';
 export { Badge } from './Badge';
 export type { BadgeProps } from './Badge';
 
+export { TimePicker } from './TimePicker';
+export type { TimePickerProps } from './TimePicker';
+
 // Animated Components
 export * from './Animated';
