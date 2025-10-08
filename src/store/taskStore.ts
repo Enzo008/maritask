@@ -7,6 +7,7 @@ import { create } from 'zustand';
 import type { Task, TaskWithCategory, CreateTaskInput, UpdateTaskInput, TaskFilters } from '@/types';
 import * as TaskService from '@/services/database/taskService';
 import { RecurrenceService } from '@/services/recurrence';
+import { TaskNotificationService } from '@/services/notifications/taskNotificationService';
 
 interface TaskState {
   // State - Separated by context to avoid flickering
@@ -90,6 +91,21 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     try {
       const newTask = await TaskService.createTask(input);
       
+      // 🔔 Schedule notification if task has time
+      if (newTask.startTime) {
+        try {
+          const notificationId = await TaskNotificationService.scheduleTaskNotification(newTask);
+          if (notificationId) {
+            // Update task with notification ID
+            await TaskService.updateTask(newTask.id, { notificationId });
+            console.log('✅ Notification scheduled:', notificationId);
+          }
+        } catch (notifError) {
+          console.error('Failed to schedule notification:', notifError);
+          // Don't fail the whole operation if notification fails
+        }
+      }
+      
       // Refresh both task lists to keep them in sync
       await Promise.all([
         get().fetchTasksDueToday(),
@@ -108,7 +124,31 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   updateTask: async (id: string, updates: UpdateTaskInput) => {
     set({ error: null });
     try {
+      // Get current task to check old notification
+      const currentTask = await TaskService.getTaskById(id);
+      
       const updatedTask = await TaskService.updateTask(id, updates);
+      
+      // 🔔 Reschedule notification if time changed
+      if (updates.startTime !== undefined || updates.startDate !== undefined) {
+        try {
+          // Cancel old notification if exists
+          if (currentTask?.notificationId) {
+            await TaskNotificationService.cancelTaskNotification(currentTask.notificationId);
+          }
+          
+          // Schedule new notification if task has time
+          if (updatedTask.startTime) {
+            const notificationId = await TaskNotificationService.scheduleTaskNotification(updatedTask);
+            if (notificationId) {
+              await TaskService.updateTask(id, { notificationId });
+              console.log('✅ Notification rescheduled:', notificationId);
+            }
+          }
+        } catch (notifError) {
+          console.error('Failed to reschedule notification:', notifError);
+        }
+      }
       
       // Update task in both states
       set((state) => ({
