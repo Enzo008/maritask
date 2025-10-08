@@ -4,8 +4,9 @@
  */
 
 import React, { useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Animated } from 'react-native';
 import { Text, useTheme, Checkbox } from 'react-native-paper';
+import { Swipeable } from 'react-native-gesture-handler';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
@@ -31,6 +32,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
   task,
   onToggle,
   onPress,
+  onDelete,
   showCategory = false,
   categoryName,
   categoryColor,
@@ -54,13 +56,77 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
   const localStartDate = fromUTC(task.startDate);
   const startDateText = formatDateForDisplay(localStartDate);
 
+  // Render right swipe actions (complete)
+  const renderRightActions = useCallback(
+    (_progress: Animated.AnimatedInterpolation<number>, dragX: Animated.AnimatedInterpolation<number>) => {
+      const scale = dragX.interpolate({
+        inputRange: [0, 80],
+        outputRange: [0, 1],
+        extrapolate: 'clamp',
+      });
+
+      return (
+        <View style={styles.rightAction}>
+          <Animated.View style={[styles.actionButton, styles.completeButton, { transform: [{ scale }] }]}>
+            <MaterialCommunityIcons
+              name={isCompleted ? 'undo' : 'check'}
+              size={iconSize.md}
+              color="#fff"
+            />
+            <Text style={styles.actionText}>
+              {isCompleted ? 'Undo' : 'Complete'}
+            </Text>
+          </Animated.View>
+        </View>
+      );
+    },
+    [isCompleted]
+  );
+
+  // Render left swipe actions (delete)
+  const renderLeftActions = useCallback(
+    (_progress: Animated.AnimatedInterpolation<number>, dragX: Animated.AnimatedInterpolation<number>) => {
+      const scale = dragX.interpolate({
+        inputRange: [-80, 0],
+        outputRange: [1, 0],
+        extrapolate: 'clamp',
+      });
+
+      return (
+        <View style={styles.leftAction}>
+          <Animated.View style={[styles.actionButton, styles.deleteButton, { transform: [{ scale }] }]}>
+            <MaterialCommunityIcons
+              name="delete"
+              size={iconSize.md}
+              color="#fff"
+            />
+            <Text style={styles.actionText}>Delete</Text>
+          </Animated.View>
+        </View>
+      );
+    },
+    []
+  );
+
+  const swipeableProps = {
+    renderRightActions,
+    onSwipeableRightOpen: handleToggle,
+    overshootRight: false,
+    overshootLeft: false,
+    ...(onDelete && {
+      renderLeftActions,
+      onSwipeableLeftOpen: () => onDelete(task.id),
+    }),
+  };
+
   return (
-    <Card
-      variant="elevated"
-      onPress={handlePress}
-      style={styles.container}
-      {...(testID && { testID })}>
-      <View style={styles.content}>
+    <Swipeable {...swipeableProps}>
+      <Card
+        variant="elevated"
+        onPress={handlePress}
+        style={styles.container}
+        {...(testID && { testID })}>
+        <View style={styles.content}>
         {/* Priority Indicator */}
         <View
           style={[
@@ -160,6 +226,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
         </View>
       </View>
     </Card>
+  </Swipeable>
   );
 });
 
@@ -167,7 +234,6 @@ TaskItem.displayName = 'TaskItem';
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: spacing.sm,
   },
   content: {
     flexDirection: 'row',
@@ -200,8 +266,13 @@ const styles = StyleSheet.create({
   metaContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+  },
+  dueDateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
   categoryBadge: {
     flexDirection: 'row',
@@ -213,10 +284,36 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
   },
-  dueDateContainer: {
-    flexDirection: 'row',
+  // Swipe Actions
+  rightAction: {
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    paddingRight: spacing.md,
+  },
+  leftAction: {
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    paddingLeft: spacing.md,
+  },
+  actionButton: {
+    justifyContent: 'center',
     alignItems: 'center',
-    gap: spacing.xs,
+    width: 80,
+    height: '100%',
+    borderRadius: 8,
+    paddingHorizontal: spacing.sm,
+  },
+  completeButton: {
+    backgroundColor: '#4CAF50',
+  },
+  deleteButton: {
+    backgroundColor: '#F44336',
+  },
+  actionText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 4,
   },
 });
 
