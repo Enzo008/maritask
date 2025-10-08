@@ -13,7 +13,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { format } from 'date-fns';
 import { useTaskStore } from '@/store/taskStore';
 import { useCategoryStore } from '@/store/categoryStore';
-import { Button, Input } from '@/components/ui';
+import { Button, Input, TimePicker } from '@/components/ui';
 import { spacing } from '@/constants/spacing';
 import { iconSize } from '@/constants/dimensions';
 import { parseDateString, formatDateToString, toUTC } from '@/utils/dateUtils';
@@ -38,6 +38,7 @@ export default function CreateTaskScreen() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(categoryId || null);
   const [priority, setPriority] = useState<TaskPriority>(DEFAULT_TASK_PRIORITY);
   const [dueDate, setDueDate] = useState(initialDate);
+  const [startTime, setStartTime] = useState<string | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [isRecurring, setIsRecurring] = useState(false);
   const [recurrenceFrequency, setRecurrenceFrequency] = useState<'daily' | 'weekly' | 'monthly'>('daily');
@@ -62,8 +63,7 @@ export default function CreateTaskScreen() {
         title: title.trim(),
         description: description.trim() || null,
         startDate: toUTC(formatDateToString(dueDate)), // Convert to UTC before saving
-        dueDate: null, // Deadline is optional for now
-        dueTime: null,
+        startTime: startTime, // HH:MM format
         priority: priority,
         status: DEFAULT_TASK_STATUS,
         categoryId: selectedCategoryId,
@@ -73,6 +73,7 @@ export default function CreateTaskScreen() {
           frequency: recurrenceFrequency,
           interval: 1,
         } : null,
+        notificationId: null, // Will be set when notification is scheduled
       };
 
       const newTask = await createTask(input);
@@ -190,10 +191,10 @@ export default function CreateTaskScreen() {
           </ScrollView>
         </View>
 
-          {/* Start Date */}
+          {/* Start Date & Time */}
           <View style={styles.section}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
-              Start Date (When to do it)
+              Scheduled Date & Time
             </Text>
             <Pressable
               style={styles.dateButton}
@@ -215,6 +216,14 @@ export default function CreateTaskScreen() {
                 onChange={onDateChange}
               />
             )}
+            
+            <View style={{ marginTop: spacing.md }}>
+              <TimePicker
+                value={startTime}
+                onChange={setStartTime}
+                label="Time (optional)"
+              />
+            </View>
           </View>
 
           {/* Recurring Task */}
