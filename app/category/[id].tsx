@@ -142,6 +142,14 @@ export default function CategoryDetailScreen() {
         testID="category-task-list"
       />
 
+      {/* Edit Category Button */}
+      <FAB
+        icon="pencil"
+        style={[styles.editFab, { backgroundColor: theme.colors.surfaceVariant }]}
+        onPress={() => router.push(`/category/edit/${category.id}` as any)}
+        small
+      />
+
       {/* FAB for creating tasks */}
       <FAB
         icon="plus"
@@ -191,6 +199,11 @@ const styles = StyleSheet.create({
   },
   title: {
     marginBottom: spacing.xs,
+  },
+  editFab: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: 88, // Above the main FAB
   },
   fab: {
     position: 'absolute',
