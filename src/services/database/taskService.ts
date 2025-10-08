@@ -17,20 +17,20 @@ import type {
 /**
  * Map database row to Task object
  */
-function mapRowToTask(row: TaskRow): Task {
+function mapRowToTask(row: any): Task {
   return {
     id: row.id,
     title: row.title,
     description: row.description,
     startDate: row.start_date,
-    dueDate: row.due_date,
-    dueTime: row.due_time,
+    startTime: row.start_time || null,
     priority: row.priority as 1 | 2 | 3 | 4,
     status: row.status as 'todo' | 'in_progress' | 'completed' | 'archived',
     categoryId: row.category_id,
     parentTaskId: row.parent_task_id,
     isRecurring: row.is_recurring === 1,
     recurrencePattern: row.recurrence_pattern ? JSON.parse(row.recurrence_pattern) : null,
+    notificationId: row.notification_id || null,
     completedAt: row.completed_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -55,16 +55,15 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
   try {
     await db.runAsync(
       `INSERT INTO tasks (
-        id, title, description, start_date, due_date, due_time, priority, status,
+        id, title, description, start_date, start_time, priority, status,
         category_id, parent_task_id, is_recurring, recurrence_pattern
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         input.title,
         input.description,
         input.startDate,
-        input.dueDate,
-        input.dueTime,
+        input.startTime,
         input.priority,
         input.status,
         input.categoryId,
@@ -147,12 +146,12 @@ export async function getAllTasks(filters?: TaskFilters): Promise<Task[]> {
     }
 
     if (filters?.dueDate) {
-      query += ' AND date(due_date) = date(?)';
+      query += ' AND date(start_date) = date(?)';
       params.push(filters.dueDate);
     }
 
     if (filters?.dueDateRange) {
-      query += ' AND date(due_date) BETWEEN date(?) AND date(?)';
+      query += ' AND date(start_date) BETWEEN date(?) AND date(?)';
       params.push(filters.dueDateRange.start, filters.dueDateRange.end);
     }
 
@@ -237,12 +236,12 @@ export async function getTasksWithCategory(filters?: TaskFilters): Promise<TaskW
     }
 
     if (filters?.dueDate) {
-      query += ' AND date(t.due_date) = date(?)';
+      query += ' AND date(t.start_date) = date(?)';
       params.push(filters.dueDate);
     }
 
     if (filters?.dueDateRange) {
-      query += ' AND date(t.due_date) BETWEEN date(?) AND date(?)';
+      query += ' AND date(t.start_date) BETWEEN date(?) AND date(?)';
       params.push(filters.dueDateRange.start, filters.dueDateRange.end);
     }
 
@@ -289,13 +288,13 @@ export async function updateTask(id: string, updates: UpdateTaskInput): Promise<
       fields.push('description = ?');
       values.push(updates.description);
     }
-    if (updates.dueDate !== undefined) {
-      fields.push('due_date = ?');
-      values.push(updates.dueDate);
+    if (updates.startTime !== undefined) {
+      fields.push('start_time = ?');
+      values.push(updates.startTime);
     }
-    if (updates.dueTime !== undefined) {
-      fields.push('due_time = ?');
-      values.push(updates.dueTime);
+    if (updates.notificationId !== undefined) {
+      fields.push('notification_id = ?');
+      values.push(updates.notificationId);
     }
     if (updates.priority !== undefined) {
       fields.push('priority = ?');

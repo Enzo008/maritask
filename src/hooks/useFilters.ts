@@ -68,11 +68,11 @@ export const useFilters = (
     // Filter by date range
     if (filters.dateRange) {
       result = result.filter((task) => {
-        if (!task.dueDate) return false;
-        const dueDate = new Date(task.dueDate);
+        if (!task.startDate) return false;
+        const startDate = new Date(task.startDate);
         return (
-          dueDate >= filters.dateRange!.start &&
-          dueDate <= filters.dateRange!.end
+          startDate >= filters.dateRange!.start &&
+          startDate <= filters.dateRange!.end
         );
       });
     }

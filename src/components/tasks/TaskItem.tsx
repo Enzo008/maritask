@@ -50,12 +50,27 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
   }, [task.id, onPress]);
 
   const isCompleted = task.status === 'completed';
-  // Overdue if dueDate exists and is past, and task not completed
-  const isOverdue = task.dueDate && new Date(task.dueDate) < new Date() && !isCompleted;
+  
+  // Check if task is overdue (startDate + startTime is in the past and not completed)
+  const isOverdue = (() => {
+    if (isCompleted) return false;
+    if (!task.startDate) return false;
+    
+    const scheduledDate = new Date(task.startDate);
+    if (task.startTime) {
+      const [hours, minutes] = task.startTime.split(':').map(Number);
+      scheduledDate.setHours(hours, minutes, 0, 0);
+    }
+    
+    return scheduledDate < new Date();
+  })();
 
   // Convert UTC date from DB to local timezone for display
   const localStartDate = fromUTC(task.startDate);
   const startDateText = formatDateForDisplay(localStartDate);
+  
+  // Format time for display
+  const timeText = task.startTime || null;
 
   // Render right swipe actions (complete)
   const renderRightActions = useCallback(
@@ -207,6 +222,21 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
                 {startDateText}
               </Text>
             </View>
+
+            {timeText && (
+              <View style={styles.dueDateContainer}>
+                <MaterialCommunityIcons
+                  name="clock-outline"
+                  size={iconSize.xs}
+                  color={theme.colors.onSurfaceVariant}
+                />
+                <Text
+                  variant="labelSmall"
+                  style={{ color: theme.colors.onSurfaceVariant }}>
+                  {timeText}
+                </Text>
+              </View>
+            )}
             
             {isOverdue && (
               <View style={styles.dueDateContainer}>

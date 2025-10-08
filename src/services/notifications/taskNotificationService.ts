@@ -15,7 +15,7 @@ export interface TaskNotificationConfig {
 
 const DEFAULT_CONFIG: TaskNotificationConfig = {
   enabled: true,
-  reminderMinutes: 15,
+  reminderMinutes: 5, // 5 minutes before scheduled time
   soundEnabled: true,
 };
 
@@ -45,15 +45,18 @@ export class TaskNotificationService {
         return null;
       }
 
-      if (!task.dueDate) {
+      // Need both date and time to schedule
+      if (!task.startDate || !task.startTime) {
         return null;
       }
 
-      // Parse due date
-      const dueDate = new Date(task.dueDate);
+      // Combine startDate and startTime into a Date object
+      const [hours, minutes] = task.startTime.split(':').map(Number);
+      const scheduledDate = new Date(task.startDate);
+      scheduledDate.setHours(hours, minutes, 0, 0);
       
-      // Calculate notification time (X minutes before due date)
-      const notificationDate = subMinutes(dueDate, this.config.reminderMinutes);
+      // Calculate notification time (X minutes before scheduled time)
+      const notificationDate = subMinutes(scheduledDate, this.config.reminderMinutes);
 
       // Don't schedule if notification time is in the past
       if (isBefore(notificationDate, new Date())) {
@@ -80,34 +83,37 @@ export class TaskNotificationService {
   }
 
   /**
-   * Schedule notification for task due date
+   * Schedule notification for task start time (at exact time)
    */
-  static async scheduleTaskDueNotification(task: Task): Promise<string | null> {
+  static async scheduleTaskStartNotification(task: Task): Promise<string | null> {
     try {
-      if (!this.config.enabled || !task.dueDate) {
+      if (!this.config.enabled || !task.startDate || !task.startTime) {
         return null;
       }
 
-      const dueDate = new Date(task.dueDate);
+      // Combine startDate and startTime
+      const [hours, minutes] = task.startTime.split(':').map(Number);
+      const scheduledDate = new Date(task.startDate);
+      scheduledDate.setHours(hours, minutes, 0, 0);
 
-      // Don't schedule if due date is in the past
-      if (isBefore(dueDate, new Date())) {
+      // Don't schedule if time is in the past
+      if (isBefore(scheduledDate, new Date())) {
         return null;
       }
 
       const notificationId = await NotificationService.scheduleNotificationForDate(
-        '⏰ Task Due Now!',
-        `"${task.title}" is due now`,
-        dueDate,
+        '⏰ Task Starting Now!',
+        `Time to start: "${task.title}"`,
+        scheduledDate,
         {
           taskId: task.id,
-          type: 'task_due',
+          type: 'task_start',
         }
       );
 
       return notificationId;
     } catch (error) {
-      console.error('Error scheduling task due notification:', error);
+      console.error('Error scheduling task start notification:', error);
       return null;
     }
   }

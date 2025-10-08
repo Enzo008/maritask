@@ -26,18 +26,18 @@ export interface Task {
   id: string;
   title: string;
   description: string | null;
-  startDate: string; // ISO 8601 date string - When you plan to DO the task (for filtering)
-  dueDate: string | null; // ISO 8601 date string - Deadline (optional)
-  dueTime: string | null; // HH:MM format
+  startDate: string; // ISO 8601 date string (YYYY-MM-DD) - Planned date to DO the task
+  startTime: string | null; // HH:MM format (24h) - Planned time to start (e.g., "15:00")
   priority: TaskPriority;
   status: TaskStatus;
   categoryId: string | null;
   parentTaskId: string | null; // For subtasks
   isRecurring: boolean;
   recurrencePattern: RecurrencePattern | null;
-  completedAt: string | null; // ISO 8601 datetime string
-  createdAt: string; // ISO 8601 datetime string - Audit: when task was created
-  updatedAt: string; // ISO 8601 datetime string - Audit: last modification
+  notificationId: string | null; // Expo notification identifier for scheduled notification
+  completedAt: string | null; // ISO 8601 datetime string (YYYY-MM-DDTHH:mm:ss.sssZ) - When marked as completed
+  createdAt: string; // ISO 8601 datetime string - When task was created
+  updatedAt: string; // ISO 8601 datetime string - Last modification
   sortOrder: number;
 }
 

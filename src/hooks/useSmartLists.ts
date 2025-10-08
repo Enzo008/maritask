@@ -40,24 +40,29 @@ export const useSmartLists = (
     const next7Days = addDays(now, 7);
 
     const today = tasks.filter((task) => {
-      if (!task.dueDate || task.status === 'completed') return false;
-      return isToday(new Date(task.dueDate));
+      if (!task.startDate || task.status === 'completed') return false;
+      return isToday(new Date(task.startDate));
     });
 
     const tomorrow = tasks.filter((task) => {
-      if (!task.dueDate || task.status === 'completed') return false;
-      return isTomorrow(new Date(task.dueDate));
+      if (!task.startDate || task.status === 'completed') return false;
+      return isTomorrow(new Date(task.startDate));
     });
 
     const upcoming = tasks.filter((task) => {
-      if (!task.dueDate || task.status === 'completed') return false;
-      const dueDate = new Date(task.dueDate);
-      return isFuture(dueDate) && dueDate <= next7Days && !isToday(dueDate) && !isTomorrow(dueDate);
+      if (!task.startDate || task.status === 'completed') return false;
+      const startDate = new Date(task.startDate);
+      return isFuture(startDate) && startDate <= next7Days && !isToday(startDate) && !isTomorrow(startDate);
     });
 
     const overdue = tasks.filter((task) => {
-      if (!task.dueDate || task.status === 'completed') return false;
-      return isPast(new Date(task.dueDate)) && !isToday(new Date(task.dueDate));
+      if (!task.startDate || task.status === 'completed') return false;
+      const scheduledDate = new Date(task.startDate);
+      if (task.startTime) {
+        const [hours, minutes] = task.startTime.split(':').map(Number);
+        scheduledDate.setHours(hours, minutes, 0, 0);
+      }
+      return isPast(scheduledDate) && !isToday(scheduledDate);
     });
 
     const highPriority = tasks.filter((task) => {
@@ -65,7 +70,7 @@ export const useSmartLists = (
     });
 
     const noDueDate = tasks.filter((task) => {
-      return !task.dueDate && task.status !== 'completed';
+      return !task.startDate && task.status !== 'completed';
     });
 
     const completed = tasks.filter((task) => {
