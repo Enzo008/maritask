@@ -8,3 +8,6 @@ export type { UseSearchResult } from './useSearch';
 
 export { useFilters } from './useFilters';
 export type { UseFiltersResult, FilterOptions } from './useFilters';
+
+export { useSmartLists } from './useSmartLists';
+export type { UseSmartListsResult, SmartLists, SmartListCounts } from './useSmartLists';
