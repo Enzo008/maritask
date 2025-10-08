@@ -29,10 +29,26 @@ const MIGRATION_V2: Migration = {
   ],
 };
 
+// Migration Version 3: Add start_time and notification_id, remove due_date/due_time
+const MIGRATION_V3: Migration = {
+  version: 3,
+  description: 'Refactor to startDate+startTime model, add notification_id',
+  sql: [
+    // Add new columns
+    `ALTER TABLE tasks ADD COLUMN start_time TEXT;`,
+    `ALTER TABLE tasks ADD COLUMN notification_id TEXT;`,
+    // Copy due_time to start_time for existing tasks
+    `UPDATE tasks SET start_time = due_time WHERE due_time IS NOT NULL;`,
+    // Note: We keep due_date and due_time columns for backward compatibility
+    // They can be removed in a future migration after data verification
+  ],
+};
+
 // All migrations in order
 export const MIGRATIONS: Migration[] = [
   MIGRATION_V1,
   MIGRATION_V2,
+  MIGRATION_V3,
 ];
 
 /**
