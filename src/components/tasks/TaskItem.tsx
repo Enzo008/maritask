@@ -57,21 +57,24 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
     if (!task.startDate) return false;
     
     const now = new Date();
-    const scheduledDate = new Date(task.startDate);
+    
+    // Convert UTC date from DB to local timezone and parse to Date
+    const localDateStr = fromUTC(task.startDate);
+    const localDate = new Date(localDateStr);
     
     // If there's a time, check exact datetime
     if (task.startTime) {
       const [hours, minutes] = task.startTime.split(':').map(Number);
-      scheduledDate.setHours(hours, minutes, 0, 0);
-      return scheduledDate < now;
+      localDate.setHours(hours, minutes, 0, 0);
+      return localDate < now;
     }
     
     // If no time, only overdue if date is in the past (not today)
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    scheduledDate.setHours(0, 0, 0, 0);
+    localDate.setHours(0, 0, 0, 0);
     
-    return scheduledDate < today;
+    return localDate < today;
   })();
 
   // Convert UTC date from DB to local timezone for display
