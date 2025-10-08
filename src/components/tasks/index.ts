@@ -14,3 +14,8 @@ export type { PriorityBadgeProps } from './PriorityBadge';
 
 export { StatusBadge } from './StatusBadge';
 export type { StatusBadgeProps } from './StatusBadge';
+
+export { TaskItemSkeleton } from './TaskItemSkeleton';
+
+export { TaskListSkeleton } from './TaskListSkeleton';
+export type { TaskListSkeletonProps } from './TaskListSkeleton';

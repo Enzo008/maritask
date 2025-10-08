@@ -8,8 +8,8 @@ import { StyleSheet, FlatList, ListRenderItem } from 'react-native';
 import { spacing } from '@/constants/spacing';
 import type { Task, TaskWithCategory } from '@/types';
 import { TaskItem } from './TaskItem';
+import { TaskListSkeleton } from './TaskListSkeleton';
 import { EmptyState } from '../ui/EmptyState';
-import { LoadingSpinner } from '../ui/LoadingSpinner';
 
 export interface TaskListProps {
   tasks: Task[] | TaskWithCategory[];
@@ -73,7 +73,7 @@ export const TaskList: React.FC<TaskListProps> = ({
 
   const renderEmpty = useCallback(() => {
     if (loading) {
-      return <LoadingSpinner message="Loading tasks..." />;
+      return null; // Skeleton will be shown instead
     }
 
     return (
@@ -87,8 +87,9 @@ export const TaskList: React.FC<TaskListProps> = ({
     );
   }, [loading, emptyTitle, emptyDescription, emptyActionLabel, onEmptyAction]);
 
+  // Show skeleton on initial load
   if (loading && tasks.length === 0) {
-    return <LoadingSpinner fullScreen message="Loading tasks..." />;
+    return <TaskListSkeleton count={5} />;
   }
 
   return (
