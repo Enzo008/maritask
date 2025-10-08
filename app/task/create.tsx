@@ -37,6 +37,8 @@ export default function CreateTaskScreen() {
   const [priority, setPriority] = useState<TaskPriority>(DEFAULT_TASK_PRIORITY);
   const [dueDate, setDueDate] = useState(initialDate);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [recurrenceFrequency, setRecurrenceFrequency] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -63,8 +65,11 @@ export default function CreateTaskScreen() {
         status: DEFAULT_TASK_STATUS,
         categoryId: selectedCategoryId,
         parentTaskId: null,
-        isRecurring: false,
-        recurrencePattern: null,
+        isRecurring: isRecurring,
+        recurrencePattern: isRecurring ? {
+          frequency: recurrenceFrequency,
+          interval: 1,
+        } : null,
       };
 
       await createTask(input);
@@ -201,6 +206,39 @@ export default function CreateTaskScreen() {
             )}
           </View>
 
+          {/* Recurring Task */}
+          <View style={styles.section}>
+            <Pressable
+              style={styles.recurringToggle}
+              onPress={() => setIsRecurring(!isRecurring)}>
+              <MaterialCommunityIcons
+                name={isRecurring ? "checkbox-marked" : "checkbox-blank-outline"}
+                size={iconSize.md}
+                color={theme.colors.primary}
+              />
+              <Text variant="titleMedium">
+                Repeat this task
+              </Text>
+            </Pressable>
+
+            {isRecurring && (
+              <View style={styles.recurringOptions}>
+                <SegmentedButtons
+                  value={recurrenceFrequency}
+                  onValueChange={(value) => setRecurrenceFrequency(value as any)}
+                  buttons={[
+                    { value: 'daily', label: 'Daily' },
+                    { value: 'weekly', label: 'Weekly' },
+                    { value: 'monthly', label: 'Monthly' },
+                  ]}
+                />
+                <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, marginTop: spacing.sm }}>
+                  This task will repeat {recurrenceFrequency}
+                </Text>
+              </View>
+            )}
+          </View>
+
           {/* Actions */}
           <View style={styles.actions}>
             <Button
@@ -268,6 +306,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E0E0E0',
     backgroundColor: 'transparent',
+  },
+  recurringToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.sm,
+  },
+  recurringOptions: {
+    marginTop: spacing.md,
   },
   actions: {
     flexDirection: 'row',

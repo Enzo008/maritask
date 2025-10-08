@@ -3,6 +3,8 @@ import { StyleSheet, View, ScrollView } from 'react-native';
 import { Text, useTheme, List, Switch, Divider } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useThemeStore } from '@/store/themeStore';
+import { useTaskStore } from '@/store/taskStore';
+import { useCategoryStore } from '@/store/categoryStore';
 import { spacing } from '@/constants/spacing';
 
 export default function SettingsScreen() {
@@ -10,6 +12,13 @@ export default function SettingsScreen() {
   const isDark = useThemeStore((state) => state.isDark);
   const mode = useThemeStore((state) => state.mode);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  
+  const tasks = useTaskStore((state) => state.tasks);
+  const categories = useCategoryStore((state) => state.categories);
+  
+  const taskCount = tasks.length;
+  const categoryCount = categories.length;
+  const completedCount = tasks.filter(t => t.status === 'completed').length;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -67,6 +76,33 @@ export default function SettingsScreen() {
 
         <Divider />
 
+        {/* Statistics */}
+        <View style={styles.section}>
+          <Text variant="titleMedium" style={styles.sectionTitle}>
+            Statistics
+          </Text>
+          
+          <List.Item
+            title="Total Tasks"
+            description={`${taskCount} tasks created`}
+            left={(props) => <List.Icon {...props} icon="checkbox-marked-circle" />}
+          />
+          
+          <List.Item
+            title="Completed Tasks"
+            description={`${completedCount} tasks completed`}
+            left={(props) => <List.Icon {...props} icon="check-circle" />}
+          />
+          
+          <List.Item
+            title="Categories"
+            description={`${categoryCount} categories`}
+            left={(props) => <List.Icon {...props} icon="folder" />}
+          />
+        </View>
+
+        <Divider />
+
         {/* Database Info */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
@@ -77,6 +113,13 @@ export default function SettingsScreen() {
             title="Storage"
             description="SQLite local database"
             left={(props) => <List.Icon {...props} icon="database" />}
+          />
+          
+          <List.Item
+            title="Data Export"
+            description="Export your data (Coming soon)"
+            left={(props) => <List.Icon {...props} icon="export" />}
+            disabled
           />
         </View>
       </ScrollView>
