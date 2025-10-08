@@ -15,6 +15,7 @@ import { formatDateForDisplay, fromUTC } from '@/utils/dateUtils';
 import type { Task } from '@/types';
 import { PriorityBadge } from './PriorityBadge';
 import { Card } from '../ui/Card';
+import { FadeInScale } from '../ui/Animated';
 
 export interface TaskItemProps {
   task: Task;
@@ -120,12 +121,13 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
   };
 
   return (
-    <Swipeable {...swipeableProps}>
-      <Card
-        variant="elevated"
-        onPress={handlePress}
-        style={styles.container}
-        {...(testID && { testID })}>
+    <FadeInScale delay={0} initialScale={0.95}>
+      <Swipeable {...swipeableProps}>
+        <Card
+          variant="elevated"
+          onPress={handlePress}
+          style={styles.container}
+          {...(testID && { testID })}>
         <View style={styles.content}>
         {/* Priority Indicator */}
         <View
@@ -227,6 +229,7 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
       </View>
     </Card>
   </Swipeable>
+    </FadeInScale>
   );
 });
 
