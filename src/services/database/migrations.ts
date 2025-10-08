@@ -13,21 +13,26 @@ const MIGRATION_V1: Migration = {
   sql: SCHEMA_SQL,
 };
 
-// Future migrations will be added here
-// Example:
-// const MIGRATION_V2: Migration = {
-//   version: 2,
-//   description: 'Add tags support',
-//   sql: [
-//     'CREATE TABLE IF NOT EXISTS tags (...)',
-//     'CREATE TABLE IF NOT EXISTS task_tags (...)',
-//   ],
-// };
+// Migration Version 2: Add start_date column
+const MIGRATION_V2: Migration = {
+  version: 2,
+  description: 'Add start_date column to tasks table',
+  sql: [
+    // Add start_date column with default value of due_date (or today if null)
+    `ALTER TABLE tasks ADD COLUMN start_date TEXT;`,
+    // Set start_date to due_date for existing tasks, or today if due_date is null
+    `UPDATE tasks SET start_date = COALESCE(due_date, date('now'));`,
+    // Make start_date NOT NULL after setting values
+    // Note: SQLite doesn't support ALTER COLUMN, so we accept it as nullable
+    // Create index for performance
+    `CREATE INDEX IF NOT EXISTS idx_tasks_start_date ON tasks(start_date);`,
+  ],
+};
 
 // All migrations in order
 export const MIGRATIONS: Migration[] = [
   MIGRATION_V1,
-  // Add future migrations here
+  MIGRATION_V2,
 ];
 
 /**
