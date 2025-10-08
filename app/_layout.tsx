@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { lightTheme, darkTheme } from '@/constants/themes';
 import { useThemeStore } from '@/store/themeStore';
@@ -13,8 +14,9 @@ export default function RootLayout() {
   const theme = isDark ? darkTheme : lightTheme;
 
   return (
-    <SafeAreaProvider>
-      <PaperProvider theme={theme}>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <PaperProvider theme={theme}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
         <Stack
           screenOptions={{
@@ -34,5 +36,6 @@ export default function RootLayout() {
         </Stack>
       </PaperProvider>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
