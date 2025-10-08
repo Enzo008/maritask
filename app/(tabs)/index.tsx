@@ -1,11 +1,12 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, FAB, useTheme, Snackbar } from 'react-native-paper';
+import { Text, FAB, useTheme, Snackbar, IconButton } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { format } from 'date-fns';
 import { useTaskStore } from '@/store/taskStore';
 import { TaskList } from '@/components/tasks/TaskList';
+import { SearchModal } from '@/components/search';
 import { spacing } from '@/constants/spacing';
 
 export default function TodayScreen() {
@@ -20,6 +21,7 @@ export default function TodayScreen() {
   const clearError = useTaskStore((state) => state.clearError);
 
   const [refreshing, setRefreshing] = React.useState(false);
+  const [searchVisible, setSearchVisible] = useState(false);
 
   // Fetch tasks when screen comes into focus
   useFocusEffect(
@@ -65,12 +67,22 @@ export default function TodayScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text variant="headlineMedium" style={styles.title}>
-          Today
-        </Text>
-        <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          {todayFormatted}
-        </Text>
+        <View style={styles.headerContent}>
+          <View>
+            <Text variant="headlineMedium" style={styles.title}>
+              Today
+            </Text>
+            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+              {todayFormatted}
+            </Text>
+          </View>
+          <IconButton
+            icon="magnify"
+            size={24}
+            onPress={() => setSearchVisible(true)}
+            iconColor={theme.colors.onSurface}
+          />
+        </View>
       </View>
 
       {/* Task List */}
@@ -106,6 +118,19 @@ export default function TodayScreen() {
         }}>
         {error}
       </Snackbar>
+
+      {/* Search Modal */}
+      <SearchModal
+        visible={searchVisible}
+        onDismiss={() => setSearchVisible(false)}
+        tasks={tasks}
+        onTaskPress={(id) => {
+          setSearchVisible(false);
+          handleTaskPress(id);
+        }}
+        onToggle={handleToggle}
+        showCategory={true}
+      />
     </SafeAreaView>
   );
 }
@@ -117,6 +142,11 @@ const styles = StyleSheet.create({
   header: {
     padding: spacing.md,
     paddingBottom: spacing.sm,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   title: {
     marginBottom: spacing.xs,
