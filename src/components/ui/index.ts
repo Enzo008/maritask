@@ -24,5 +24,8 @@ export type { ErrorMessageProps } from './ErrorMessage';
 export { Skeleton } from './Skeleton';
 export type { SkeletonProps } from './Skeleton';
 
+export { SearchBar } from './SearchBar';
+export type { SearchBarProps } from './SearchBar';
+
 // Animated Components
 export * from './Animated';
