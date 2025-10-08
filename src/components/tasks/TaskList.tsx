@@ -26,6 +26,8 @@ export interface TaskListProps {
   testID?: string;
   ListHeaderComponent?: React.ReactElement | null;
   contentContainerStyle?: any;
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }
 
 export const TaskList: React.FC<TaskListProps> = ({
@@ -43,6 +45,8 @@ export const TaskList: React.FC<TaskListProps> = ({
   testID,
   ListHeaderComponent,
   contentContainerStyle,
+  onRefresh,
+  refreshing = false,
 }) => {
   const isTaskWithCategory = (task: Task | TaskWithCategory): task is TaskWithCategory => {
     return 'categoryName' in task;
@@ -104,6 +108,9 @@ export const TaskList: React.FC<TaskListProps> = ({
       maxToRenderPerBatch={10}
       windowSize={10}
       testID={testID}
+      // Pull to Refresh
+      onRefresh={onRefresh}
+      refreshing={refreshing}
     />
   );
 };

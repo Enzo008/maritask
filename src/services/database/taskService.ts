@@ -4,6 +4,7 @@
  */
 
 import { getDatabase } from './connection';
+import { getTodayStringUTC } from '@/utils/dateUtils';
 import type {
   Task,
   CreateTaskInput,
@@ -175,8 +176,8 @@ export async function getAllTasks(filters?: TaskFilters): Promise<Task[]> {
       }
     }
 
-    // Default ordering
-    query += ' ORDER BY priority DESC, due_date ASC, created_at DESC';
+    // Standard ordering: start_date (planned date) first, then priority, then creation order
+    query += ' ORDER BY start_date ASC, priority DESC, created_at ASC';
 
     const rows = await db.getAllAsync<TaskRow>(query, params);
     return rows.map(mapRowToTask);
@@ -251,7 +252,7 @@ export async function getTasksWithCategory(filters?: TaskFilters): Promise<TaskW
       params.push(searchTerm, searchTerm);
     }
 
-    query += ' ORDER BY t.priority DESC, t.due_date ASC, t.created_at DESC';
+    query += ' ORDER BY t.start_date ASC, t.priority DESC, t.created_at ASC';
 
     const rows = await db.getAllAsync<TaskRow & { category_name: string | null; category_color: string | null }>(
       query,
@@ -393,10 +394,11 @@ export async function getSubtasks(parentTaskId: string): Promise<Task[]> {
 
 /**
  * Get tasks starting today (planned for today)
+ * Dates are stored in UTC, so we convert today to UTC for comparison
  */
 export async function getTasksDueToday(): Promise<TaskWithCategory[]> {
   const db = await getDatabase();
-  const today = new Date().toISOString().split('T')[0];
+  const todayUTC = getTodayStringUTC(); // Get today in UTC for DB query
 
   try {
     const query = `
@@ -406,12 +408,12 @@ export async function getTasksDueToday(): Promise<TaskWithCategory[]> {
         c.color as category_color
       FROM tasks t
       LEFT JOIN categories c ON t.category_id = c.id
-      WHERE date(t.start_date) = date(?)
+      WHERE t.start_date = ?
         AND t.status IN ('todo', 'in_progress')
       ORDER BY t.priority DESC, t.created_at ASC
     `;
 
-    const rows = await db.getAllAsync(query, [today]);
+    const rows = await db.getAllAsync(query, [todayUTC]);
     return rows.map((row: any) => ({
       ...mapRowToTask(row),
       categoryName: row.category_name,

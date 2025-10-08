@@ -7,10 +7,10 @@ import React, { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text, useTheme, Checkbox } from 'react-native-paper';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { format } from 'date-fns';
 import { spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import { iconSize } from '@/constants/dimensions';
+import { formatDateForDisplay, fromUTC } from '@/utils/dateUtils';
 import type { Task } from '@/types';
 import { PriorityBadge } from './PriorityBadge';
 import { Card } from '../ui/Card';
@@ -50,22 +50,9 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
   // Overdue if dueDate exists and is past, and task not completed
   const isOverdue = task.dueDate && new Date(task.dueDate) < new Date() && !isCompleted;
 
-  const formatCreatedDate = (): string => {
-    const date = new Date(task.createdAt);
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    if (date.toDateString() === today.toDateString()) {
-      return 'Created today';
-    } else if (date.toDateString() === yesterday.toDateString()) {
-      return 'Created yesterday';
-    } else {
-      return `Created ${format(date, 'MMM d, yyyy')}`;
-    }
-  };
-
-  const createdDateText = formatCreatedDate();
+  // Convert UTC date from DB to local timezone for display
+  const localStartDate = fromUTC(task.startDate);
+  const startDateText = formatDateForDisplay(localStartDate);
 
   return (
     <Card
@@ -142,14 +129,14 @@ export const TaskItem: React.FC<TaskItemProps> = React.memo(({
 
             <View style={styles.dueDateContainer}>
               <MaterialCommunityIcons
-                name="clock-outline"
+                name="calendar-outline"
                 size={iconSize.xs}
                 color={theme.colors.onSurfaceVariant}
               />
               <Text
                 variant="labelSmall"
                 style={{ color: theme.colors.onSurfaceVariant }}>
-                {createdDateText}
+                {startDateText}
               </Text>
             </View>
             

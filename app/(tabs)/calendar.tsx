@@ -3,18 +3,18 @@
  * View tasks by day, week, or month
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Text, useTheme, SegmentedButtons, FAB, Snackbar } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Calendar } from 'react-native-calendars';
-import { format, isSameDay, startOfWeek, endOfWeek, eachDayOfInterval, addWeeks, subWeeks, parseISO } from 'date-fns';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useTaskStore } from '@/store/taskStore';
 import { TaskList } from '@/components/tasks/TaskList';
-import { spacing } from '@/constants/spacing';
 import { iconSize } from '@/constants/dimensions';
+import { spacing } from '@/constants/spacing';
+import { useTaskStore } from '@/store/taskStore';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { addWeeks, eachDayOfInterval, endOfWeek, format, isSameDay, parseISO, startOfWeek, subWeeks } from 'date-fns';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Calendar } from 'react-native-calendars';
+import { FAB, SegmentedButtons, Snackbar, Text, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type CalendarView = 'day' | 'week' | 'month';
 
@@ -25,15 +25,30 @@ export default function CalendarScreen() {
   const [view, setView] = useState<CalendarView>('month');
   const [selectedDate, setSelectedDate] = useState(new Date());
   
-  const tasks = useTaskStore((state) => state.tasks);
+  const tasks = useTaskStore((state) => state.allTasks);
   const loading = useTaskStore((state) => state.loading);
   const error = useTaskStore((state) => state.error);
   const fetchTasks = useTaskStore((state) => state.fetchTasks);
   const toggleTaskCompletion = useTaskStore((state) => state.toggleTaskCompletion);
   const clearError = useTaskStore((state) => state.clearError);
 
-  useEffect(() => {
-    fetchTasks();
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  // Fetch all tasks when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      fetchTasks();
+    }, [fetchTasks])
+  );
+
+  // Handle pull to refresh
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchTasks();
+    } finally {
+      setRefreshing(false);
+    }
   }, [fetchTasks]);
 
   const handleToggle = useCallback(async (id: string) => {
@@ -112,26 +127,27 @@ export default function CalendarScreen() {
           onValueChange={(value) => setView(value as CalendarView)}
           buttons={[
             { value: 'day', label: 'Day' },
+            { value: 'week', label: 'Week' },
             { value: 'month', label: 'Month' },
           ]}
         />
       </View>
 
-      {/* Task List with Calendar Header */}
       <TaskList
         tasks={view === 'week' ? tasksForWeek : tasksForSelectedDate}
         onToggle={handleToggle}
         onPress={handleTaskPress}
         loading={loading}
-        emptyTitle={view === 'week' ? "No tasks this week" : "No tasks for this date"}
-        emptyDescription="Create a task"
+        emptyTitle="No tasks"
+        emptyDescription="No tasks for this date"
         emptyActionLabel="Create Task"
         onEmptyAction={handleCreateTask}
         showCategory={true}
         testID="calendar-task-list"
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
         ListHeaderComponent={
           <>
-            {/* Month View */}
             {view === 'month' && (
               <Calendar
                 current={selectedDateString}

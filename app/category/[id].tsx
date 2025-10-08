@@ -3,11 +3,11 @@
  * View all tasks in a category and manage the category
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text, FAB, useTheme, Snackbar } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
+import { useRouter, useLocalSearchParams, Stack, useFocusEffect } from 'expo-router';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { getCategoryById } from '@/services/database/categoryService';
 import { getTasksWithCategory } from '@/services/database/taskService';
@@ -30,9 +30,12 @@ export default function CategoryDetailScreen() {
 
   const toggleTaskCompletion = useTaskStore((state) => state.toggleTaskCompletion);
 
-  useEffect(() => {
-    loadCategoryData();
-  }, [id]);
+  // Reload data when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      loadCategoryData();
+    }, [id])
+  );
 
   const loadCategoryData = async () => {
     if (!id) return;

@@ -6,10 +6,12 @@
 import { create } from 'zustand';
 import type { Task, TaskWithCategory, CreateTaskInput, UpdateTaskInput, TaskFilters } from '@/types';
 import * as TaskService from '@/services/database/taskService';
+import { RecurrenceService } from '@/services/recurrence';
 
 interface TaskState {
-  // State
-  tasks: TaskWithCategory[];
+  // State - Separated by context to avoid flickering
+  todayTasks: TaskWithCategory[]; // Tasks for today only
+  allTasks: TaskWithCategory[]; // All tasks (for calendar)
   loading: boolean;
   error: string | null;
   selectedTaskId: string | null;
@@ -28,17 +30,20 @@ interface TaskState {
 
 export const useTaskStore = create<TaskState>((set, get) => ({
   // Initial state
-  tasks: [],
+  todayTasks: [],
+  allTasks: [],
   loading: false,
   error: null,
   selectedTaskId: null,
 
-  // Fetch tasks with filters
+  // Fetch tasks with filters (for calendar - all tasks)
   fetchTasks: async (filters?: TaskFilters) => {
-    set({ loading: true, error: null });
+    const currentTasks = get().allTasks || [];
+    // Only show loading if there are no tasks yet (initial load)
+    set({ loading: currentTasks.length === 0, error: null });
     try {
       const tasks = await TaskService.getTasksWithCategory(filters);
-      set({ tasks, loading: false });
+      set({ allTasks: tasks, loading: false });
     } catch (error) {
       set({
         error: error instanceof Error ? error.message : 'Failed to fetch tasks',
@@ -47,12 +52,14 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     }
   },
 
-  // Fetch tasks due today
+  // Fetch tasks due today (for today tab only)
   fetchTasksDueToday: async () => {
-    set({ loading: true, error: null });
+    const currentTasks = get().todayTasks || [];
+    // Only show loading if there are no tasks yet (initial load)
+    set({ loading: currentTasks.length === 0, error: null });
     try {
       const tasks = await TaskService.getTasksDueToday();
-      set({ tasks, loading: false });
+      set({ todayTasks: tasks, loading: false });
     } catch (error) {
       set({
         error: error instanceof Error ? error.message : 'Failed to fetch tasks',
@@ -63,10 +70,12 @@ export const useTaskStore = create<TaskState>((set, get) => ({
 
   // Fetch overdue tasks
   fetchOverdueTasks: async () => {
-    set({ loading: true, error: null });
+    const currentTasks = get().allTasks || [];
+    // Only show loading if there are no tasks yet (initial load)
+    set({ loading: currentTasks.length === 0, error: null });
     try {
       const tasks = await TaskService.getOverdueTasks();
-      set({ tasks, loading: false });
+      set({ allTasks: tasks, loading: false });
     } catch (error) {
       set({
         error: error instanceof Error ? error.message : 'Failed to fetch tasks',
@@ -81,8 +90,11 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     try {
       const newTask = await TaskService.createTask(input);
       
-      // Refresh tasks list
-      await get().fetchTasks();
+      // Refresh both task lists to keep them in sync
+      await Promise.all([
+        get().fetchTasksDueToday(),
+        get().fetchTasks(),
+      ]);
       
       return newTask;
     } catch (error) {
@@ -98,12 +110,13 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     try {
       const updatedTask = await TaskService.updateTask(id, updates);
       
-      // Update task in local state
+      // Update task in both states
       set((state) => ({
-        tasks: state.tasks.map((task) =>
-          task.id === id
-            ? { ...task, ...updatedTask }
-            : task
+        todayTasks: state.todayTasks.map((task) =>
+          task.id === id ? { ...task, ...updatedTask } : task
+        ),
+        allTasks: state.allTasks.map((task) =>
+          task.id === id ? { ...task, ...updatedTask } : task
         ),
       }));
       
@@ -121,9 +134,10 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     try {
       await TaskService.deleteTask(id);
       
-      // Remove task from local state
+      // Remove task from both states
       set((state) => ({
-        tasks: state.tasks.filter((task) => task.id !== id),
+        todayTasks: state.todayTasks.filter((task) => task.id !== id),
+        allTasks: state.allTasks.filter((task) => task.id !== id),
       }));
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to delete task';
@@ -138,12 +152,23 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     try {
       const updatedTask = await TaskService.toggleTaskCompletion(id);
       
-      // Update task in local state
+      // If completing a recurring instance, generate more instances if needed
+      if (updatedTask.status === 'completed' && updatedTask.parentTaskId) {
+        try {
+          await RecurrenceService.onInstanceCompleted(id);
+        } catch (error) {
+          console.error('Failed to handle recurring instance completion:', error);
+          // Don't fail the whole operation
+        }
+      }
+      
+      // Update task in both states
       set((state) => ({
-        tasks: state.tasks.map((task) =>
-          task.id === id
-            ? { ...task, ...updatedTask }
-            : task
+        todayTasks: state.todayTasks.map((task) =>
+          task.id === id ? { ...task, ...updatedTask } : task
+        ),
+        allTasks: state.allTasks.map((task) =>
+          task.id === id ? { ...task, ...updatedTask } : task
         ),
       }));
     } catch (error) {
@@ -165,20 +190,21 @@ export const useTaskStore = create<TaskState>((set, get) => ({
 }));
 
 // Selectors for better performance
-export const selectTasks = (state: TaskState) => state.tasks;
+export const selectTodayTasks = (state: TaskState) => state.todayTasks;
+export const selectAllTasks = (state: TaskState) => state.allTasks;
 export const selectTaskLoading = (state: TaskState) => state.loading;
 export const selectTaskError = (state: TaskState) => state.error;
 export const selectSelectedTaskId = (state: TaskState) => state.selectedTaskId;
 
-// Filtered selectors
+// Filtered selectors (work on allTasks)
 export const selectCompletedTasks = (state: TaskState) =>
-  state.tasks.filter((task) => task.status === 'completed');
+  state.allTasks.filter((task) => task.status === 'completed');
 
 export const selectActiveTasks = (state: TaskState) =>
-  state.tasks.filter((task) => task.status === 'todo' || task.status === 'in_progress');
+  state.allTasks.filter((task) => task.status === 'todo' || task.status === 'in_progress');
 
 export const selectTasksByPriority = (priority: 1 | 2 | 3 | 4) => (state: TaskState) =>
-  state.tasks.filter((task) => task.priority === priority);
+  state.allTasks.filter((task) => task.priority === priority);
 
 export const selectTasksByCategory = (categoryId: string) => (state: TaskState) =>
-  state.tasks.filter((task) => task.categoryId === categoryId);
+  state.allTasks.filter((task) => task.categoryId === categoryId);

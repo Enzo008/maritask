@@ -1,8 +1,8 @@
-import React, { useEffect, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet, View, FlatList } from 'react-native';
 import { Text, FAB, useTheme, Snackbar } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useCategoryStore } from '@/store/categoryStore';
 import { Card, LoadingSpinner, EmptyState } from '@/components/ui';
@@ -20,10 +20,12 @@ export default function CategoriesScreen() {
   const fetchCategories = useCategoryStore((state) => state.fetchCategories);
   const clearError = useCategoryStore((state) => state.clearError);
 
-  // Fetch categories on mount
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+  // Fetch categories when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      fetchCategories();
+    }, [fetchCategories])
+  );
 
   // Handle category press
   const handleCategoryPress = useCallback((categoryId: string) => {

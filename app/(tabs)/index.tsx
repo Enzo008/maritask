@@ -1,8 +1,8 @@
-import React, { useEffect, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text, FAB, useTheme, Snackbar } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { format } from 'date-fns';
 import { useTaskStore } from '@/store/taskStore';
 import { TaskList } from '@/components/tasks/TaskList';
@@ -12,16 +12,30 @@ export default function TodayScreen() {
   const theme = useTheme();
   const router = useRouter();
   
-  const tasks = useTaskStore((state) => state.tasks);
+  const tasks = useTaskStore((state) => state.todayTasks);
   const loading = useTaskStore((state) => state.loading);
   const error = useTaskStore((state) => state.error);
   const fetchTasksDueToday = useTaskStore((state) => state.fetchTasksDueToday);
   const toggleTaskCompletion = useTaskStore((state) => state.toggleTaskCompletion);
   const clearError = useTaskStore((state) => state.clearError);
 
-  // Fetch tasks on mount
-  useEffect(() => {
-    fetchTasksDueToday();
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  // Fetch tasks when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      fetchTasksDueToday();
+    }, [fetchTasksDueToday])
+  );
+
+  // Handle pull to refresh
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchTasksDueToday();
+    } finally {
+      setRefreshing(false);
+    }
   }, [fetchTasksDueToday]);
 
   // Handle task toggle
@@ -40,7 +54,7 @@ export default function TodayScreen() {
 
   // Handle create task
   const handleCreateTask = useCallback(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = format(new Date(), 'yyyy-MM-dd');
     router.push(`/task/create?selectedDate=${today}` as any);
   }, [router]);
 
@@ -66,14 +80,14 @@ export default function TodayScreen() {
         onPress={handleTaskPress}
         loading={loading}
         emptyTitle="No tasks for today"
-        emptyDescription="Create a task to get started with your day"
+        emptyDescription="Create a task to get started"
         emptyActionLabel="Create Task"
         onEmptyAction={handleCreateTask}
         showCategory={true}
         testID="today-task-list"
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
       />
-
-      {/* FAB for creating tasks */}
       <FAB
         icon="plus"
         style={[styles.fab, { backgroundColor: theme.colors.primary }]}

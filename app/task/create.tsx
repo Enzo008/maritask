@@ -16,6 +16,8 @@ import { useCategoryStore } from '@/store/categoryStore';
 import { Button, Input } from '@/components/ui';
 import { spacing } from '@/constants/spacing';
 import { iconSize } from '@/constants/dimensions';
+import { parseDateString, formatDateToString, toUTC } from '@/utils/dateUtils';
+import { RecurrenceService } from '@/services/recurrence';
 import type { CreateTaskInput, TaskPriority } from '@/types';
 import { DEFAULT_TASK_PRIORITY, DEFAULT_TASK_STATUS } from '@/types';
 
@@ -28,8 +30,8 @@ export default function CreateTaskScreen() {
   const categories = useCategoryStore((state) => state.categories);
   const fetchCategories = useCategoryStore((state) => state.fetchCategories);
 
-  // Initialize due date from params or today
-  const initialDate = selectedDate ? new Date(selectedDate) : new Date();
+  // Initialize due date from params or today (using local timezone)
+  const initialDate = selectedDate ? parseDateString(selectedDate) : new Date();
   
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -59,7 +61,7 @@ export default function CreateTaskScreen() {
       const input: CreateTaskInput = {
         title: title.trim(),
         description: description.trim() || null,
-        startDate: format(dueDate, 'yyyy-MM-dd'), // Start date = when you plan to do it
+        startDate: toUTC(formatDateToString(dueDate)), // Convert to UTC before saving
         dueDate: null, // Deadline is optional for now
         dueTime: null,
         priority: priority,
@@ -73,7 +75,18 @@ export default function CreateTaskScreen() {
         } : null,
       };
 
-      await createTask(input);
+      const newTask = await createTask(input);
+      
+      // If recurring, generate future instances
+      if (isRecurring && newTask.recurrencePattern) {
+        try {
+          await RecurrenceService.generateInstances(newTask);
+        } catch (error) {
+          console.error('Failed to generate recurring instances:', error);
+          // Don't fail the whole operation if instance generation fails
+        }
+      }
+      
       router.back();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create task');
@@ -99,9 +112,6 @@ export default function CreateTaskScreen() {
           style={styles.content}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
-        <Text variant="headlineMedium" style={styles.title}>
-          New Task
-        </Text>
 
         <Input
           label="Title"

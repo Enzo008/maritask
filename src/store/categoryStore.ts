@@ -33,7 +33,9 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
 
   // Fetch categories with task counts
   fetchCategories: async () => {
-    set({ loading: true, error: null });
+    const currentCategories = get().categories;
+    // Only show loading if there are no categories yet (initial load)
+    set({ loading: currentCategories.length === 0, error: null });
     try {
       const categories = await CategoryService.getCategoriesWithCount();
       set({ categories, loading: false });

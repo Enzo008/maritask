@@ -3,21 +3,21 @@
  * Form to edit an existing task
  */
 
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, ScrollView, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
-import { Text, useTheme, SegmentedButtons } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { format, parseISO } from 'date-fns';
-import { getTaskById } from '@/services/database/taskService';
-import { useTaskStore } from '@/store/taskStore';
-import { useCategoryStore } from '@/store/categoryStore';
-import { Button, Input, LoadingSpinner, ErrorMessage } from '@/components/ui';
-import { spacing } from '@/constants/spacing';
+import { Button, ErrorMessage, Input, LoadingSpinner } from '@/components/ui';
 import { iconSize } from '@/constants/dimensions';
-import type { UpdateTaskInput, TaskPriority } from '@/types';
+import { spacing } from '@/constants/spacing';
+import { getTaskById } from '@/services/database/taskService';
+import { useCategoryStore } from '@/store/categoryStore';
+import { useTaskStore } from '@/store/taskStore';
+import type { TaskPriority, UpdateTaskInput } from '@/types';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { format, parseISO } from 'date-fns';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SegmentedButtons, Text, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function EditTaskScreen() {
   const theme = useTheme();
@@ -119,9 +119,6 @@ export default function EditTaskScreen() {
           style={styles.content}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
-          <Text variant="headlineMedium" style={styles.title}>
-            Edit Task
-          </Text>
 
           <Input
             label="Title"

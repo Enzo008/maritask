@@ -8,12 +8,12 @@ import { StyleSheet, View, ScrollView } from 'react-native';
 import { Text, useTheme, Divider } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { format } from 'date-fns';
 import { getTaskById } from '@/services/database/taskService';
 import { useTaskStore } from '@/store/taskStore';
 import { Button, LoadingSpinner, ErrorMessage } from '@/components/ui';
 import { PriorityBadge, StatusBadge } from '@/components/tasks';
 import { spacing } from '@/constants/spacing';
+import { formatFromUTC } from '@/utils/dateUtils';
 import type { Task } from '@/types';
 
 export default function TaskDetailScreen() {
@@ -115,18 +115,21 @@ export default function TaskDetailScreen() {
           </View>
         )}
 
-        {/* Due Date */}
-        {task.dueDate && (
-          <View style={styles.section}>
-            <Text variant="titleMedium" style={styles.sectionTitle}>
-              Due Date
-            </Text>
+        {/* Dates */}
+        <View style={styles.section}>
+          <Text variant="titleMedium" style={styles.sectionTitle}>
+            Dates
+          </Text>
+          <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+            Start: {formatFromUTC(task.startDate, 'MMMM d, yyyy')}
+          </Text>
+          {task.dueDate && (
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {format(new Date(task.dueDate), 'MMMM d, yyyy')}
+              Due: {formatFromUTC(task.dueDate, 'MMMM d, yyyy')}
               {task.dueTime && ` at ${task.dueTime}`}
             </Text>
-          </View>
-        )}
+          )}
+        </View>
 
         {/* Metadata */}
         <View style={styles.section}>
@@ -134,14 +137,14 @@ export default function TaskDetailScreen() {
             Details
           </Text>
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            Created: {format(new Date(task.createdAt), 'MMM d, yyyy h:mm a')}
+            Created: {formatFromUTC(task.createdAt)}
           </Text>
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            Updated: {format(new Date(task.updatedAt), 'MMM d, yyyy h:mm a')}
+            Updated: {formatFromUTC(task.updatedAt)}
           </Text>
           {task.completedAt && (
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              Completed: {format(new Date(task.completedAt), 'MMM d, yyyy h:mm a')}
+              Completed: {formatFromUTC(task.completedAt)}
             </Text>
           )}
         </View>
