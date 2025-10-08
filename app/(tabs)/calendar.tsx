@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { StyleSheet, View, ScrollView } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text, useTheme, SegmentedButtons, FAB, Snackbar } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -112,101 +112,101 @@ export default function CalendarScreen() {
           onValueChange={(value) => setView(value as CalendarView)}
           buttons={[
             { value: 'day', label: 'Day' },
-            { value: 'week', label: 'Week' },
             { value: 'month', label: 'Month' },
           ]}
         />
       </View>
 
-      <ScrollView style={styles.content}>
-        {/* Month View */}
-        {view === 'month' && (
-          <Calendar
-            current={selectedDateString}
-            onDayPress={(day) => setSelectedDate(parseISO(day.dateString))}
-            markedDates={markedDates}
-            theme={{
-              backgroundColor: theme.colors.background,
-              calendarBackground: theme.colors.surface,
-              textSectionTitleColor: theme.colors.onSurfaceVariant,
-              selectedDayBackgroundColor: theme.colors.primary,
-              selectedDayTextColor: theme.colors.onPrimary,
-              todayTextColor: theme.colors.primary,
-              dayTextColor: theme.colors.onSurface,
-              textDisabledColor: theme.colors.onSurfaceDisabled,
-              dotColor: theme.colors.primary,
-              selectedDotColor: theme.colors.onPrimary,
-              arrowColor: theme.colors.primary,
-              monthTextColor: theme.colors.onSurface,
-            }}
-          />
-        )}
-
-        {/* Week View */}
-        {view === 'week' && (
-          <View style={styles.weekView}>
-            <View style={styles.weekNavigation}>
-              <MaterialCommunityIcons
-                name="chevron-left"
-                size={iconSize.lg}
-                color={theme.colors.primary}
-                onPress={goToPreviousWeek}
+      {/* Task List with Calendar Header */}
+      <TaskList
+        tasks={view === 'week' ? tasksForWeek : tasksForSelectedDate}
+        onToggle={handleToggle}
+        onPress={handleTaskPress}
+        loading={loading}
+        emptyTitle={view === 'week' ? "No tasks this week" : "No tasks for this date"}
+        emptyDescription="Create a task"
+        emptyActionLabel="Create Task"
+        onEmptyAction={handleCreateTask}
+        showCategory={true}
+        testID="calendar-task-list"
+        ListHeaderComponent={
+          <>
+            {/* Month View */}
+            {view === 'month' && (
+              <Calendar
+                current={selectedDateString}
+                onDayPress={(day) => setSelectedDate(parseISO(day.dateString))}
+                markedDates={markedDates}
+                theme={{
+                  backgroundColor: theme.colors.background,
+                  calendarBackground: theme.colors.surface,
+                  textSectionTitleColor: theme.colors.onSurfaceVariant,
+                  selectedDayBackgroundColor: theme.colors.primary,
+                  selectedDayTextColor: theme.colors.onPrimary,
+                  todayTextColor: theme.colors.primary,
+                  dayTextColor: theme.colors.onSurface,
+                  textDisabledColor: theme.colors.onSurfaceDisabled,
+                  dotColor: theme.colors.primary,
+                  selectedDotColor: theme.colors.onPrimary,
+                  arrowColor: theme.colors.primary,
+                  monthTextColor: theme.colors.onSurface,
+                }}
               />
-              <Text variant="titleMedium">
-                {format(weekStart, 'MMM d')} - {format(weekEnd, 'MMM d, yyyy')}
-              </Text>
-              <MaterialCommunityIcons
-                name="chevron-right"
-                size={iconSize.lg}
-                color={theme.colors.primary}
-                onPress={goToNextWeek}
-              />
-            </View>
-            <View style={styles.weekDays}>
-              {weekDays.map((day) => {
-                const dayTasks = tasks.filter(task => 
-                  task.startDate && isSameDay(parseISO(task.startDate), day)
-                );
-                const isSelected = isSameDay(day, selectedDate);
-                return (
-                  <View key={day.toISOString()} style={[styles.weekDay, isSelected && { backgroundColor: `${theme.colors.primary}20` }]}>
-                    <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                      {format(day, 'EEE')}
-                    </Text>
-                    <Text variant="titleMedium" style={{ color: isSelected ? theme.colors.primary : theme.colors.onSurface }}>
-                      {format(day, 'd')}
-                    </Text>
-                    {dayTasks.length > 0 && (
-                      <View style={[styles.taskDot, { backgroundColor: theme.colors.primary }]} />
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-          </View>
-        )}
+            )}
 
-        {/* Tasks Section */}
-        <View style={styles.tasksSection}>
-          <Text variant="titleMedium" style={styles.sectionTitle}>
-            {view === 'day' && `Tasks for ${format(selectedDate, 'MMMM d')}`}
-            {view === 'week' && `Tasks this week (${format(weekStart, 'MMM d')} - ${format(weekEnd, 'MMM d')})`}
-            {view === 'month' && `Tasks for ${format(selectedDate, 'MMMM d')}`}
-          </Text>
-          <TaskList
-            tasks={view === 'week' ? tasksForWeek : tasksForSelectedDate}
-            onToggle={handleToggle}
-            onPress={handleTaskPress}
-            loading={loading}
-            emptyTitle={view === 'week' ? "No tasks this week" : "No tasks for this date"}
-            emptyDescription="Create a task"
-            emptyActionLabel="Create Task"
-            onEmptyAction={handleCreateTask}
-            showCategory={true}
-            testID="calendar-task-list"
-          />
-        </View>
-      </ScrollView>
+            {/* Week View */}
+            {view === 'week' && (
+              <View style={styles.weekView}>
+                <View style={styles.weekNavigation}>
+                  <MaterialCommunityIcons
+                    name="chevron-left"
+                    size={iconSize.lg}
+                    color={theme.colors.primary}
+                    onPress={goToPreviousWeek}
+                  />
+                  <Text variant="titleMedium">
+                    {format(weekStart, 'MMM d')} - {format(weekEnd, 'MMM d, yyyy')}
+                  </Text>
+                  <MaterialCommunityIcons
+                    name="chevron-right"
+                    size={iconSize.lg}
+                    color={theme.colors.primary}
+                    onPress={goToNextWeek}
+                  />
+                </View>
+                <View style={styles.weekDays}>
+                  {weekDays.map((day) => {
+                    const dayTasks = tasks.filter(task => 
+                      task.startDate && isSameDay(parseISO(task.startDate), day)
+                    );
+                    const isSelected = isSameDay(day, selectedDate);
+                    return (
+                      <View key={day.toISOString()} style={[styles.weekDay, isSelected && { backgroundColor: `${theme.colors.primary}20` }]}>
+                        <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                          {format(day, 'EEE')}
+                        </Text>
+                        <Text variant="titleMedium" style={{ color: isSelected ? theme.colors.primary : theme.colors.onSurface }}>
+                          {format(day, 'd')}
+                        </Text>
+                        {dayTasks.length > 0 && (
+                          <View style={[styles.taskDot, { backgroundColor: theme.colors.primary }]} />
+                        )}
+                      </View>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+
+            {/* Section Title */}
+            <Text variant="titleMedium" style={styles.sectionTitle}>
+              {view === 'day' && `Tasks for ${format(selectedDate, 'MMMM d')}`}
+              {view === 'week' && `Tasks this week (${format(weekStart, 'MMM d')} - ${format(weekEnd, 'MMM d')})`}
+              {view === 'month' && `Tasks for ${format(selectedDate, 'MMMM d')}`}
+            </Text>
+          </>
+        }
+      />
 
       {/* FAB */}
       <FAB
@@ -246,9 +246,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     marginBottom: spacing.md,
   },
-  content: {
-    flex: 1,
-  },
   weekView: {
     padding: spacing.md,
   },
@@ -275,11 +272,10 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     marginTop: spacing.xs,
   },
-  tasksSection: {
-    padding: spacing.md,
-  },
   sectionTitle: {
-    marginBottom: spacing.md,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
   fab: {
     position: 'absolute',

@@ -24,6 +24,8 @@ export interface TaskListProps {
   onEmptyAction?: () => void;
   showCategory?: boolean;
   testID?: string;
+  ListHeaderComponent?: React.ReactElement | null;
+  contentContainerStyle?: any;
 }
 
 export const TaskList: React.FC<TaskListProps> = ({
@@ -39,6 +41,8 @@ export const TaskList: React.FC<TaskListProps> = ({
   onEmptyAction,
   showCategory = false,
   testID,
+  ListHeaderComponent,
+  contentContainerStyle,
 }) => {
   const isTaskWithCategory = (task: Task | TaskWithCategory): task is TaskWithCategory => {
     return 'categoryName' in task;
@@ -89,9 +93,11 @@ export const TaskList: React.FC<TaskListProps> = ({
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       ListEmptyComponent={renderEmpty}
+      ListHeaderComponent={ListHeaderComponent}
       contentContainerStyle={[
         styles.contentContainer,
         tasks.length === 0 && styles.emptyContainer,
+        contentContainerStyle,
       ]}
       showsVerticalScrollIndicator={false}
       removeClippedSubviews={true}
