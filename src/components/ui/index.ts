@@ -27,5 +27,8 @@ export type { SkeletonProps } from './Skeleton';
 export { SearchBar } from './SearchBar';
 export type { SearchBarProps } from './SearchBar';
 
+export { Badge } from './Badge';
+export type { BadgeProps } from './Badge';
+
 // Animated Components
 export * from './Animated';
