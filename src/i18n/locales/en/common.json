@@ -1,0 +1,92 @@
+{
+  "app": {
+    "name": "TaskManager",
+    "tagline": "Organize your day"
+  },
+  "actions": {
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "confirm": "Confirm",
+    "back": "Back",
+    "done": "Done",
+    "retry": "Retry",
+    "dismiss": "Dismiss"
+  },
+  "time": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow",
+    "am": "AM",
+    "pm": "PM",
+    "noDate": "No date",
+    "justNow": "just now",
+    "minutesAgo": "{{count}} minute ago",
+    "minutesAgo_other": "{{count}} minutes ago",
+    "hoursAgo": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "daysAgo": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "tasksFor": "Tasks for {{date}}",
+    "tasksThisWeek": "Tasks this week ({{start}} - {{end}})"
+  },
+  "calendar": {
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "agenda": "Agenda"
+  },
+  "months": {
+    "january": "January",
+    "february": "February",
+    "march": "March",
+    "april": "April",
+    "may": "May",
+    "june": "June",
+    "july": "July",
+    "august": "August",
+    "september": "September",
+    "october": "October",
+    "november": "November",
+    "december": "December"
+  },
+  "days": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday",
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
+  },
+  "empty": {
+    "title": "Nothing here yet",
+    "description": "Get started by creating something new"
+  },
+  "categories": {
+    "new": "New Category",
+    "edit": "Edit Category",
+    "name": "Category Name",
+    "namePlaceholder": "Enter category name",
+    "nameRequired": "Category name is required",
+    "color": "Color",
+    "icon": "Icon",
+    "preview": "Preview",
+    "createButton": "Create Category",
+    "saveButton": "Save Changes",
+    "deleteButton": "Delete Category",
+    "deleteConfirm": "Are you sure you want to delete this category? Tasks in this category will not be deleted.",
+    "deleteSuccess": "Category deleted successfully",
+    "loading": "Loading category...",
+    "default": "Default"
+  }
+}

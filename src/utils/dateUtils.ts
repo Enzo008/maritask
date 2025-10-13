@@ -7,6 +7,19 @@
  */
 
 import { format } from 'date-fns';
+import { enUS, es } from 'date-fns/locale';
+
+/**
+ * Get date-fns locale based on current i18n language
+ */
+function getDateLocale() {
+  try {
+    const i18n = require('@/i18n').default;
+    return i18n.language === 'es' ? es : enUS;
+  } catch {
+    return enUS;
+  }
+}
 
 /**
  * Parse a date string (YYYY-MM-DD) to a Date object in local timezone
@@ -86,23 +99,53 @@ export function isToday(utcDateString: string): boolean {
 /**
  * Format a date string for display
  * Returns "Today", "Yesterday", "Tomorrow", or formatted date
+ * Note: Uses i18n for localization, but falls back to English if i18n not available
  */
 export function formatDateForDisplay(localDateString: string | null): string {
-  if (!localDateString) return 'No date';
+  if (!localDateString) {
+    try {
+      const i18n = require('@/i18n').default;
+      return i18n.t('common:time.noDate');
+    } catch {
+      return 'No date';
+    }
+  }
 
   const today = getTodayString();
-  if (localDateString === today) return 'Today';
+  if (localDateString === today) {
+    // Try to use i18n, fallback to English
+    try {
+      const i18n = require('@/i18n').default;
+      return i18n.t('common:time.today');
+    } catch {
+      return 'Today';
+    }
+  }
 
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
-  if (localDateString === formatDateToString(yesterday)) return 'Yesterday';
+  if (localDateString === formatDateToString(yesterday)) {
+    try {
+      const i18n = require('@/i18n').default;
+      return i18n.t('common:time.yesterday');
+    } catch {
+      return 'Yesterday';
+    }
+  }
 
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  if (localDateString === formatDateToString(tomorrow)) return 'Tomorrow';
+  if (localDateString === formatDateToString(tomorrow)) {
+    try {
+      const i18n = require('@/i18n').default;
+      return i18n.t('common:time.tomorrow');
+    } catch {
+      return 'Tomorrow';
+    }
+  }
 
   const date = parseDateString(localDateString);
-  return format(date, 'MMM d, yyyy');
+  return format(date, 'MMM d, yyyy', { locale: getDateLocale() });
 }
 
 // ============================================================================
@@ -154,7 +197,7 @@ export function formatTimestamp(
   
   if (isNaN(date.getTime())) return 'N/A';
   
-  return format(date, formatString);
+  return format(date, formatString, { locale: getDateLocale() });
 }
 
 /**
@@ -175,13 +218,23 @@ export function formatRelativeTime(utcTimestamp: string | null): string {
   const diffHours = Math.floor(diffMinutes / 60);
   const diffDays = Math.floor(diffHours / 24);
   
-  if (diffSeconds < 60) return 'just now';
-  if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''} ago`;
-  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-  if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+  try {
+    const i18n = require('@/i18n').default;
+    
+    if (diffSeconds < 60) return i18n.t('common:time.justNow');
+    if (diffMinutes < 60) return i18n.t('common:time.minutesAgo', { count: diffMinutes });
+    if (diffHours < 24) return i18n.t('common:time.hoursAgo', { count: diffHours });
+    if (diffDays < 7) return i18n.t('common:time.daysAgo', { count: diffDays });
+  } catch {
+    // Fallback to English
+    if (diffSeconds < 60) return 'just now';
+    if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''} ago`;
+    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+    if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+  }
   
   // For older dates, show formatted date
-  return format(date, 'MMM d, yyyy');
+  return format(date, 'MMM d, yyyy', { locale: getDateLocale() });
 }
 
 /**
@@ -190,6 +243,39 @@ export function formatRelativeTime(utcTimestamp: string | null): string {
  */
 export function getCurrentTimestampUTC(): string {
   return new Date().toISOString();
+}
+
+/**
+ * Format time string (HH:MM) to 12-hour format with AM/PM
+ * @param time - Time string in HH:MM format (24-hour)
+ * @returns Formatted time string (e.g., "2:30 PM")
+ */
+export function formatTime(time: string | null): string {
+  if (!time) return '';
+  
+  try {
+    // Parse HH:MM format
+    const [hours, minutes] = time.split(':').map(Number);
+    
+    // Validate
+    if (isNaN(hours) || isNaN(minutes)) return time;
+    
+    // Get AM/PM from i18n
+    let period: string;
+    try {
+      const i18n = require('@/i18n').default;
+      period = hours >= 12 ? i18n.t('common:time.pm') : i18n.t('common:time.am');
+    } catch {
+      period = hours >= 12 ? 'PM' : 'AM';
+    }
+    
+    // Convert to 12-hour format
+    const displayHours = hours % 12 || 12;
+    
+    return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+  } catch (error) {
+    return time;
+  }
 }
 
 // ============================================================================
@@ -222,7 +308,7 @@ export function formatFromUTC(
     const localDate = fromUTC(value);
     if (formatString) {
       const date = parseDateString(localDate);
-      return format(date, formatString);
+      return format(date, formatString, { locale: getDateLocale() });
     }
     return formatDateForDisplay(localDate);
   }

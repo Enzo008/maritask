@@ -3,25 +3,28 @@
  * Form to create a new task with full options
  */
 
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, ScrollView, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
-import { Text, useTheme, SegmentedButtons } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { format } from 'date-fns';
-import { useTaskStore } from '@/store/taskStore';
-import { useCategoryStore } from '@/store/categoryStore';
 import { Button, Input, TimePicker } from '@/components/ui';
-import { spacing } from '@/constants/spacing';
 import { iconSize } from '@/constants/dimensions';
-import { parseDateString, formatDateToString, toUTC } from '@/utils/dateUtils';
+import { spacing } from '@/constants/spacing';
 import { RecurrenceService } from '@/services/recurrence';
+import { useCategoryStore } from '@/store/categoryStore';
+import { useTaskStore } from '@/store/taskStore';
 import type { CreateTaskInput, TaskPriority } from '@/types';
 import { DEFAULT_TASK_PRIORITY, DEFAULT_TASK_STATUS } from '@/types';
+import { formatDateToString, parseDateString, toUTC } from '@/utils/dateUtils';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { format } from 'date-fns';
+import { enUS, es } from 'date-fns/locale';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SegmentedButtons, Text, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CreateTaskScreen() {
+  const { t, i18n } = useTranslation(['tasks', 'common', 'errors']);
   const theme = useTheme();
   const router = useRouter();
   const { categoryId, selectedDate } = useLocalSearchParams<{ categoryId?: string; selectedDate?: string }>();
@@ -29,6 +32,9 @@ export default function CreateTaskScreen() {
   const createTask = useTaskStore((state) => state.createTask);
   const categories = useCategoryStore((state) => state.categories);
   const fetchCategories = useCategoryStore((state) => state.fetchCategories);
+
+  // Get date-fns locale based on current language
+  const dateLocale = useMemo(() => i18n.language === 'es' ? es : enUS, [i18n.language]);
 
   // Initialize due date from params or today (using local timezone)
   const initialDate = selectedDate ? parseDateString(selectedDate) : new Date();
@@ -51,7 +57,7 @@ export default function CreateTaskScreen() {
 
   const handleCreate = async () => {
     if (!title.trim()) {
-      setError('Title is required');
+      setError(t('errors:tasks.titleRequired'));
       return;
     }
 
@@ -73,7 +79,8 @@ export default function CreateTaskScreen() {
           frequency: recurrenceFrequency,
           interval: 1,
         } : null,
-        notificationId: null, // Will be set when notification is scheduled
+        notificationId: null, // Deprecated field
+        notificationIds: [], // Will be populated when notifications are scheduled
       };
 
       const newTask = await createTask(input);
@@ -90,7 +97,7 @@ export default function CreateTaskScreen() {
       
       router.back();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create task');
+      setError(err instanceof Error ? err.message : t('errors:tasks.createFailed'));
     } finally {
       setLoading(false);
     }
@@ -115,20 +122,20 @@ export default function CreateTaskScreen() {
           keyboardShouldPersistTaps="handled">
 
         <Input
-          label="Title"
+          label={t('tasks:create.titleLabel')}
           value={title}
           onChangeText={setTitle}
-          placeholder="Enter task title"
+          placeholder={t('tasks:create.titlePlaceholder')}
           required
           error={error}
           maxLength={255}
         />
 
         <Input
-          label="Description"
+          label={t('tasks:create.descriptionLabel')}
           value={description}
           onChangeText={setDescription}
-          placeholder="Add details (optional)"
+          placeholder={t('tasks:create.descriptionPlaceholder')}
           multiline
           numberOfLines={4}
         />
@@ -136,16 +143,16 @@ export default function CreateTaskScreen() {
         {/* Priority Selector */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Priority
+            {t('tasks:priority.label')}
           </Text>
           <SegmentedButtons
             value={priority.toString()}
             onValueChange={(value) => setPriority(parseInt(value) as TaskPriority)}
             buttons={[
-              { value: '1', label: 'Low' },
-              { value: '2', label: 'Medium' },
-              { value: '3', label: 'High' },
-              { value: '4', label: 'Critical' },
+              { value: '1', label: t('tasks:priority.low') },
+              { value: '2', label: t('tasks:priority.medium') },
+              { value: '3', label: t('tasks:priority.high') },
+              { value: '4', label: t('tasks:priority.critical') },
             ]}
           />
         </View>
@@ -153,7 +160,7 @@ export default function CreateTaskScreen() {
         {/* Category Selector */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Category
+            {t('tasks:form.category')}
           </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
             <Pressable
@@ -165,7 +172,7 @@ export default function CreateTaskScreen() {
               <Text
                 variant="labelLarge"
                 style={{ color: !selectedCategoryId ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant }}>
-                None
+                {t('tasks:form.categoryNone')}
               </Text>
             </Pressable>
             {categories.map((category) => (
@@ -194,7 +201,7 @@ export default function CreateTaskScreen() {
           {/* Start Date & Time */}
           <View style={styles.section}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
-              Scheduled Date & Time
+              {t('tasks:form.date')}
             </Text>
             <Pressable
               style={styles.dateButton}
@@ -205,7 +212,7 @@ export default function CreateTaskScreen() {
                 color={theme.colors.primary}
               />
               <Text variant="bodyLarge">
-                {format(dueDate, 'EEEE, MMMM d, yyyy')}
+                {format(dueDate, 'EEEE, MMMM d, yyyy', { locale: dateLocale })}
               </Text>
             </Pressable>
             {showDatePicker && (
@@ -221,7 +228,7 @@ export default function CreateTaskScreen() {
               <TimePicker
                 value={startTime}
                 onChange={setStartTime}
-                label="Time (optional)"
+                label={t('tasks:form.time')}
               />
             </View>
           </View>
@@ -237,7 +244,7 @@ export default function CreateTaskScreen() {
                 color={theme.colors.primary}
               />
               <Text variant="titleMedium">
-                Repeat this task
+                {t('tasks:recurrence.repeat')}
               </Text>
             </Pressable>
 
@@ -247,13 +254,13 @@ export default function CreateTaskScreen() {
                   value={recurrenceFrequency}
                   onValueChange={(value) => setRecurrenceFrequency(value as any)}
                   buttons={[
-                    { value: 'daily', label: 'Daily' },
-                    { value: 'weekly', label: 'Weekly' },
-                    { value: 'monthly', label: 'Monthly' },
+                    { value: 'daily', label: t('tasks:recurrence.daily') },
+                    { value: 'weekly', label: t('tasks:recurrence.weekly') },
+                    { value: 'monthly', label: t('tasks:recurrence.monthly') },
                   ]}
                 />
                 <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, marginTop: spacing.sm }}>
-                  This task will repeat {recurrenceFrequency}
+                  {t('tasks:recurrence.repeat')} {recurrenceFrequency}
                 </Text>
               </View>
             )}
@@ -265,7 +272,7 @@ export default function CreateTaskScreen() {
               onPress={() => router.back()}
               variant="outlined"
               style={styles.button}>
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               onPress={handleCreate}
@@ -273,7 +280,7 @@ export default function CreateTaskScreen() {
               loading={loading}
               disabled={loading}
               style={styles.button}>
-              Create Task
+              {t('tasks:create.button')}
             </Button>
           </View>
         </ScrollView>

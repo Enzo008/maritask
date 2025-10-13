@@ -91,17 +91,17 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     try {
       const newTask = await TaskService.createTask(input);
       
-      // 🔔 Schedule notification if task has time
+      // 🔔 Schedule notifications if task has time (5min and 3min reminders)
       if (newTask.startTime) {
         try {
-          const notificationId = await TaskNotificationService.scheduleTaskNotification(newTask);
-          if (notificationId) {
-            // Update task with notification ID
-            await TaskService.updateTask(newTask.id, { notificationId });
-            console.log('✅ Notification scheduled:', notificationId);
+          const notificationIds = await TaskNotificationService.scheduleTaskNotifications(newTask);
+          if (notificationIds.length > 0) {
+            // Update task with notification IDs
+            await TaskService.updateTask(newTask.id, { notificationIds });
+            console.log(`✅ ${notificationIds.length} notifications scheduled:`, notificationIds);
           }
         } catch (notifError) {
-          console.error('Failed to schedule notification:', notifError);
+          console.error('Failed to schedule notifications:', notifError);
           // Don't fail the whole operation if notification fails
         }
       }
@@ -129,24 +129,24 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       
       const updatedTask = await TaskService.updateTask(id, updates);
       
-      // 🔔 Reschedule notification if time changed
+      // 🔔 Reschedule notifications if time changed
       if (updates.startTime !== undefined || updates.startDate !== undefined) {
         try {
-          // Cancel old notification if exists
-          if (currentTask?.notificationId) {
-            await TaskNotificationService.cancelTaskNotification(currentTask.notificationId);
+          // Cancel old notifications if exist
+          if (currentTask?.notificationIds && currentTask.notificationIds.length > 0) {
+            await TaskNotificationService.cancelTaskNotifications(currentTask.notificationIds);
           }
           
-          // Schedule new notification if task has time
+          // Schedule new notifications if task has time
           if (updatedTask.startTime) {
-            const notificationId = await TaskNotificationService.scheduleTaskNotification(updatedTask);
-            if (notificationId) {
-              await TaskService.updateTask(id, { notificationId });
-              console.log('✅ Notification rescheduled:', notificationId);
+            const notificationIds = await TaskNotificationService.scheduleTaskNotifications(updatedTask);
+            if (notificationIds.length > 0) {
+              await TaskService.updateTask(id, { notificationIds });
+              console.log(`✅ ${notificationIds.length} notifications rescheduled:`, notificationIds);
             }
           }
         } catch (notifError) {
-          console.error('Failed to reschedule notification:', notifError);
+          console.error('Failed to reschedule notifications:', notifError);
         }
       }
       

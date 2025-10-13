@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
-import { StyleSheet, View, ScrollView, Alert } from 'react-native';
-import { Text, useTheme, List, Switch, Divider, Dialog, Portal, Button } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useThemeStore } from '@/store/themeStore';
-import { useTaskStore } from '@/store/taskStore';
-import { useCategoryStore } from '@/store/categoryStore';
 import { spacing } from '@/constants/spacing';
 import { getDatabase } from '@/services/database/connection';
+import { NotificationService } from '@/services/notifications/notificationService';
+import { useCategoryStore } from '@/store/categoryStore';
+import { useTaskStore } from '@/store/taskStore';
+import { useThemeStore } from '@/store/themeStore';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Button, Dialog, Divider, List, Portal, Switch, Text, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SettingsScreen() {
+  const { t, i18n } = useTranslation(['settings', 'common']);
   const theme = useTheme();
   const isDark = useThemeStore((state) => state.isDark);
   const mode = useThemeStore((state) => state.mode);
@@ -34,22 +37,24 @@ export default function SettingsScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Text variant="headlineMedium" style={styles.title}>
-            Settings
+            {t('settings:title')}
           </Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            Customize your app experience
+            {t('settings:subtitle')}
           </Text>
         </View>
 
         {/* Appearance Section */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Appearance
+            {t('settings:appearance.title')}
           </Text>
           
           <List.Item
-            title="Dark Mode"
-            description={`Current: ${mode === 'system' ? 'System' : isDark ? 'Dark' : 'Light'}`}
+            title={t('settings:appearance.darkMode')}
+            description={t('settings:appearance.current', { 
+              mode: mode === 'system' ? t('settings:appearance.system') : isDark ? t('settings:appearance.dark') : t('settings:appearance.light')
+            })}
             left={(props) => <List.Icon {...props} icon="theme-light-dark" />}
             right={() => (
               <Switch
@@ -59,6 +64,43 @@ export default function SettingsScreen() {
               />
             )}
           />
+          
+          <List.Item
+            title={t('settings:appearance.language')}
+            description={i18n.language === 'es' ? t('settings:language.spanish') : t('settings:language.english')}
+            left={(props) => <List.Icon {...props} icon="translate" />}
+            onPress={handleChangeLanguage}
+          />
+        </View>
+
+        <Divider />
+
+        {/* Notifications Section */}
+        <View style={styles.section}>
+          <Text variant="titleMedium" style={styles.sectionTitle}>
+            {t('settings:notifications.title')}
+          </Text>
+          
+          <List.Item
+            title={t('settings:notifications.test')}
+            description={t('settings:notifications.testDescription')}
+            left={(props) => <List.Icon {...props} icon="bell-ring" />}
+            onPress={handleTestNotification}
+          />
+          
+          <List.Item
+            title={t('settings:notifications.instant')}
+            description={t('settings:notifications.instantDescription')}
+            left={(props) => <List.Icon {...props} icon="bell-alert" />}
+            onPress={handleInstantNotification}
+          />
+          
+          <List.Item
+            title={t('settings:notifications.viewScheduled')}
+            description={t('settings:notifications.viewScheduledDescription')}
+            left={(props) => <List.Icon {...props} icon="clock-alert-outline" />}
+            onPress={handleViewScheduled}
+          />
         </View>
 
         <Divider />
@@ -66,18 +108,18 @@ export default function SettingsScreen() {
         {/* About Section */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            About
+            {t('settings:about.title')}
           </Text>
           
           <List.Item
-            title="Version"
+            title={t('settings:about.version')}
             description="1.0.0"
             left={(props) => <List.Icon {...props} icon="information" />}
           />
           
           <List.Item
-            title="Task Manager"
-            description="A simple and elegant task management app"
+            title={t('common:app.name')}
+            description={t('settings:about.description')}
             left={(props) => <List.Icon {...props} icon="checkbox-marked" />}
           />
         </View>
@@ -87,24 +129,24 @@ export default function SettingsScreen() {
         {/* Statistics */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Statistics
+            {t('settings:statistics.title')}
           </Text>
           
           <List.Item
-            title="Total Tasks"
-            description={`${taskCount} tasks created`}
+            title={t('settings:statistics.totalTasks')}
+            description={t('settings:statistics.tasksCreated', { count: taskCount })}
             left={(props) => <List.Icon {...props} icon="checkbox-marked-circle" />}
           />
           
           <List.Item
-            title="Completed Tasks"
-            description={`${completedCount} tasks completed`}
+            title={t('settings:statistics.completedTasks')}
+            description={t('settings:statistics.tasksCompleted', { count: completedCount })}
             left={(props) => <List.Icon {...props} icon="check-circle" />}
           />
           
           <List.Item
-            title="Categories"
-            description={`${categoryCount} categories`}
+            title={t('settings:statistics.categories')}
+            description={t('settings:statistics.categoriesCount', { count: categoryCount })}
             left={(props) => <List.Icon {...props} icon="folder" />}
           />
         </View>
@@ -114,25 +156,25 @@ export default function SettingsScreen() {
         {/* Database Info */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Database
+            {t('settings:database.title')}
           </Text>
           
           <List.Item
-            title="Storage"
-            description="SQLite local database"
+            title={t('settings:database.storage')}
+            description={t('settings:database.storageDescription')}
             left={(props) => <List.Icon {...props} icon="database" />}
           />
           
           <List.Item
-            title="Data Export"
-            description="Export your data (Coming soon)"
+            title={t('settings:database.export')}
+            description={t('settings:database.exportDescription')}
             left={(props) => <List.Icon {...props} icon="export" />}
             disabled
           />
           
           <List.Item
-            title="Reset All Data"
-            description="Delete all tasks and reset app"
+            title={t('settings:database.reset')}
+            description={t('settings:database.resetDescription')}
             left={(props) => <List.Icon {...props} icon="delete-alert" color={theme.colors.error} />}
             onPress={() => setShowResetDialog(true)}
             titleStyle={{ color: theme.colors.error }}
@@ -144,20 +186,20 @@ export default function SettingsScreen() {
       <Portal>
         <Dialog visible={showResetDialog} onDismiss={() => setShowResetDialog(false)}>
           <Dialog.Icon icon="alert" />
-          <Dialog.Title>Reset All Data?</Dialog.Title>
+          <Dialog.Title>{t('settings:database.resetConfirm')}</Dialog.Title>
           <Dialog.Content>
             <Text variant="bodyMedium">
-              This will permanently delete all tasks. Categories will be reset to defaults. This action cannot be undone.
+              {t('settings:database.resetMessage')}
             </Text>
           </Dialog.Content>
           <Dialog.Actions>
-            <Button onPress={() => setShowResetDialog(false)}>Cancel</Button>
+            <Button onPress={() => setShowResetDialog(false)}>{t('common:actions.cancel')}</Button>
             <Button 
               onPress={handleResetData} 
               loading={resetting}
               textColor={theme.colors.error}
             >
-              Reset
+              {t('common:actions.confirm')}
             </Button>
           </Dialog.Actions>
         </Dialog>
@@ -165,6 +207,27 @@ export default function SettingsScreen() {
     </SafeAreaView>
   );
   
+  function handleChangeLanguage() {
+    Alert.alert(
+      t('settings:language.select'),
+      '',
+      [
+        {
+          text: t('settings:language.english'),
+          onPress: () => i18n.changeLanguage('en'),
+        },
+        {
+          text: t('settings:language.spanish'),
+          onPress: () => i18n.changeLanguage('es'),
+        },
+        {
+          text: t('common:actions.cancel'),
+          style: 'cancel',
+        },
+      ]
+    );
+  }
+
   async function handleResetData() {
     setResetting(true);
     try {
@@ -184,12 +247,101 @@ export default function SettingsScreen() {
       ]);
       
       setShowResetDialog(false);
-      Alert.alert('Success', 'All data has been reset');
+      Alert.alert(t('common:actions.done'), t('settings:database.resetSuccess'));
     } catch (error) {
       console.error('Reset error:', error);
-      Alert.alert('Error', 'Failed to reset data');
+      Alert.alert(t('errors:generic'), t('settings:database.resetError'));
     } finally {
       setResetting(false);
+    }
+  }
+  
+  async function handleTestNotification() {
+    try {
+      const hasPermission = await NotificationService.hasPermissions();
+      if (!hasPermission) {
+        Alert.alert(
+          t('settings:notifications.permissionsRequired'),
+          t('settings:notifications.permissionsMessage'),
+          [{ text: 'OK' }]
+        );
+        return;
+      }
+      
+      await NotificationService.sendTestNotification();
+      Alert.alert(
+        t('settings:notifications.testScheduled'),
+        t('settings:notifications.testMessage'),
+        [{ text: 'OK' }]
+      );
+    } catch (error) {
+      console.error('Test notification error:', error);
+      Alert.alert(t('errors:generic'), t('errors:notifications.sendFailed'));
+    }
+  }
+  
+  async function handleInstantNotification() {
+    try {
+      const hasPermission = await NotificationService.hasPermissions();
+      if (!hasPermission) {
+        Alert.alert(
+          t('settings:notifications.permissionsRequired'),
+          t('settings:notifications.permissionsMessage'),
+          [{ text: 'OK' }]
+        );
+        return;
+      }
+      
+      await NotificationService.sendInstantNotification(
+        '⚡ ' + t('settings:notifications.instant'),
+        t('settings:notifications.instantMessage')
+      );
+      Alert.alert(
+        t('settings:notifications.instantSent'),
+        t('settings:notifications.instantMessage'),
+        [{ text: 'OK' }]
+      );
+    } catch (error) {
+      console.error('Instant notification error:', error);
+      Alert.alert(t('errors:generic'), t('errors:notifications.sendFailed'));
+    }
+  }
+  
+  async function handleViewScheduled() {
+    try {
+      const scheduled = await NotificationService.getAllScheduledNotifications();
+      
+      if (scheduled.length === 0) {
+        Alert.alert(
+          t('settings:notifications.noScheduled'),
+          t('settings:notifications.noScheduledMessage'),
+          [{ text: 'OK' }]
+        );
+        return;
+      }
+      
+      const message = scheduled.map((notif, index) => {
+        const trigger = notif.trigger as any;
+        const date = trigger.value 
+          ? new Date(trigger.value).toLocaleString(i18n.language === 'es' ? 'es-ES' : 'en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : 'Unknown';
+        return `${index + 1}. ${notif.content.title}\n   Scheduled: ${date}`;
+      }).join('\n\n');
+      
+      Alert.alert(
+        t('settings:notifications.scheduledCount', { count: scheduled.length }),
+        message,
+        [{ text: 'OK' }]
+      );
+    } catch (error) {
+      console.error('View scheduled error:', error);
+      Alert.alert(t('errors:generic'), t('errors:notifications.scheduleFailed'));
     }
   }
 }

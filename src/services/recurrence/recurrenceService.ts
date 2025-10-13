@@ -3,8 +3,8 @@
  * Handles recurring task logic and instance generation
  */
 
+import type { CreateTaskInput, RecurrencePattern, Task } from '@/types';
 import * as TaskService from '../database/taskService';
-import type { Task, CreateTaskInput, RecurrencePattern } from '@/types';
 
 export class RecurrenceService {
   /**
@@ -70,14 +70,15 @@ export class RecurrenceService {
           title: templateTask.title,
           description: templateTask.description,
           startDate: this.formatUTCDate(currentDate), // Already in UTC
-          dueDate: templateTask.dueDate,
-          dueTime: templateTask.dueTime,
+          startTime: templateTask.startTime,
           priority: templateTask.priority,
           status: 'todo',
           categoryId: templateTask.categoryId,
           parentTaskId: templateTask.id, // Link to template
           isRecurring: false, // Instances are not recurring themselves
           recurrencePattern: null,
+          notificationId: null,
+          notificationIds: [],
         };
         
         try {

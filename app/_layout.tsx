@@ -1,16 +1,18 @@
 // app/_layout.tsx
+import { darkTheme, lightTheme } from '@/constants/themes';
+import '@/i18n'; // Initialize i18n
+import { NotificationService } from '@/services/notifications/notificationService';
+import { useThemeStore } from '@/store/themeStore';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-
-import { lightTheme, darkTheme } from '@/constants/themes';
-import { useThemeStore } from '@/store/themeStore';
-import { NotificationService } from '@/services/notifications/notificationService';
 
 export default function RootLayout() {
+  const { t } = useTranslation(['tasks', 'common']);
   const isDark = useThemeStore((state) => state.isDark);
   const theme = isDark ? darkTheme : lightTheme;
 
@@ -49,9 +51,11 @@ export default function RootLayout() {
           }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-          <Stack.Screen name="task/[id]" options={{ title: 'Task Details' }} />
-          <Stack.Screen name="task/create" options={{ title: 'New Task' }} />
-          <Stack.Screen name="task/edit/[id]" options={{ title: 'Edit Task' }} />
+          <Stack.Screen name="task/[id]" options={{ title: t('tasks:detail.title') }} />
+          <Stack.Screen name="task/create" options={{ title: t('tasks:create.title') }} />
+          <Stack.Screen name="task/edit/[id]" options={{ title: t('tasks:edit.title') }} />
+          <Stack.Screen name="category/create" options={{ title: t('common:categories.new') }} />
+          <Stack.Screen name="category/edit/[id]" options={{ title: t('common:categories.edit') }} />
         </Stack>
       </PaperProvider>
     </SafeAreaProvider>

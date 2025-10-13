@@ -3,22 +3,24 @@
  * View all tasks in a category and manage the category
  */
 
-import React, { useState, useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Text, FAB, useTheme, Snackbar } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams, Stack, useFocusEffect } from 'expo-router';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { TaskList } from '@/components/tasks/TaskList';
+import { ErrorMessage, LoadingSpinner } from '@/components/ui';
+import { iconSize } from '@/constants/dimensions';
+import { spacing } from '@/constants/spacing';
 import { getCategoryById } from '@/services/database/categoryService';
 import { getTasksWithCategory } from '@/services/database/taskService';
 import { useTaskStore } from '@/store/taskStore';
-import { TaskList } from '@/components/tasks/TaskList';
-import { LoadingSpinner, ErrorMessage } from '@/components/ui';
-import { spacing } from '@/constants/spacing';
-import { iconSize } from '@/constants/dimensions';
 import type { Category, TaskWithCategory } from '@/types';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { FAB, Snackbar, Text, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CategoryDetailScreen() {
+  const { t } = useTranslation(['tasks', 'common', 'errors']);
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -53,10 +55,10 @@ export default function CategoryDetailScreen() {
         setCategory(categoryData);
         setTasks(tasksData);
       } else {
-        setError('Category not found');
+        setError(t('errors:categories.notFound'));
       }
     } catch (err) {
-      setError('Failed to load category');
+      setError(t('errors:categories.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -67,9 +69,9 @@ export default function CategoryDetailScreen() {
       await toggleTaskCompletion(taskId);
       await loadCategoryData(); // Reload to update counts
     } catch (err) {
-      setError('Failed to update task');
+      setError(t('errors:tasks.updateFailed'));
     }
-  }, [toggleTaskCompletion]);
+  }, [toggleTaskCompletion, t]);
 
   const handleTaskPress = useCallback((taskId: string) => {
     router.push(`/task/${taskId}` as any);
@@ -82,7 +84,7 @@ export default function CategoryDetailScreen() {
 
 
   if (loading) {
-    return <LoadingSpinner fullScreen message="Loading category..." />;
+    return <LoadingSpinner fullScreen message={t('common:categories.loading')} />;
   }
 
   if (error && !category) {
@@ -104,7 +106,7 @@ export default function CategoryDetailScreen() {
     <>
       <Stack.Screen 
         options={{
-          title: category?.name || 'Category',
+          title: category?.name || t('tasks:categories'),
           headerShown: true,
         }}
       />
@@ -124,8 +126,8 @@ export default function CategoryDetailScreen() {
               {category.name}
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
-              {activeTasks.length > 0 && ` • ${activeTasks.length} active`}
+              {tasks.length} {tasks.length === 1 ? t('tasks:title').toLowerCase().slice(0, -1) : t('tasks:title').toLowerCase()}
+              {activeTasks.length > 0 && ` • ${activeTasks.length} ${t('tasks:list.pending').toLowerCase()}`}
             </Text>
           </View>
         </View>
@@ -137,9 +139,9 @@ export default function CategoryDetailScreen() {
         onToggle={handleToggle}
         onPress={handleTaskPress}
         loading={loading}
-        emptyTitle="No tasks in this category"
-        emptyDescription="Create a task to get started"
-        emptyActionLabel="Create Task"
+        emptyTitle={t('tasks:list.empty')}
+        emptyDescription={t('tasks:list.emptyDescription')}
+        emptyActionLabel={t('common:actions.create')}
         onEmptyAction={handleCreateTask}
         showCategory={false}
         testID="category-task-list"
@@ -158,7 +160,7 @@ export default function CategoryDetailScreen() {
         icon="plus"
         style={[styles.fab, { backgroundColor: category.color }]}
         onPress={handleCreateTask}
-        label="New Task"
+        label={t('tasks:actions.newTask')}
       />
 
         {/* Error Snackbar */}
@@ -167,7 +169,7 @@ export default function CategoryDetailScreen() {
           onDismiss={() => setError('')}
           duration={3000}
           action={{
-            label: 'Dismiss',
+            label: t('common:actions.dismiss'),
             onPress: () => setError(''),
           }}>
           {error}

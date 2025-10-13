@@ -3,20 +3,22 @@
  * Form to edit an existing category
  */
 
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, ScrollView, Pressable, Alert } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Button, Card, ErrorMessage, Input, LoadingSpinner } from '@/components/ui';
+import { iconSize } from '@/constants/dimensions';
+import { spacing } from '@/constants/spacing';
 import { getCategoryById } from '@/services/database/categoryService';
 import { useCategoryStore } from '@/store/categoryStore';
-import { Button, Input, LoadingSpinner, ErrorMessage, Card } from '@/components/ui';
-import { spacing } from '@/constants/spacing';
-import { iconSize } from '@/constants/dimensions';
-import { CATEGORY_ICONS, CATEGORY_COLOR_PALETTE } from '@/types';
+import { CATEGORY_COLOR_PALETTE, CATEGORY_ICONS } from '@/types';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function EditCategoryScreen() {
+  const { t } = useTranslation(['common', 'errors']);
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -57,7 +59,7 @@ export default function EditCategoryScreen() {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      setError('Category name is required');
+      setError(t('common:categories.nameRequired'));
       return;
     }
 
@@ -74,7 +76,7 @@ export default function EditCategoryScreen() {
       });
       router.back();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update category');
+      setError(err instanceof Error ? err.message : t('errors:categories.updateFailed'));
     } finally {
       setSaving(false);
     }
@@ -84,19 +86,19 @@ export default function EditCategoryScreen() {
     if (!id) return;
 
     Alert.alert(
-      'Delete Category',
-      'Are you sure you want to delete this category? Tasks in this category will not be deleted.',
+      t('common:categories.deleteButton'),
+      t('common:categories.deleteConfirm'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common:actions.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common:actions.delete'),
           style: 'destructive',
           onPress: async () => {
             try {
               await deleteCategory(id);
               router.back();
             } catch (err) {
-              setError('Failed to delete category');
+              setError(t('errors:categories.deleteFailed'));
             }
           },
         },
@@ -105,7 +107,7 @@ export default function EditCategoryScreen() {
   };
 
   if (loading) {
-    return <LoadingSpinner fullScreen message="Loading category..." />;
+    return <LoadingSpinner fullScreen message={t('common:categories.loading')} />;
   }
 
   if (error && !name) {
@@ -115,16 +117,13 @@ export default function EditCategoryScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView style={styles.content}>
-        <Text variant="headlineMedium" style={styles.title}>
-          Edit Category
-        </Text>
 
         {/* Category Name */}
         <Input
-          label="Category Name"
+          label={t('common:categories.name')}
           value={name}
           onChangeText={setName}
-          placeholder="Enter category name"
+          placeholder={t('common:categories.namePlaceholder')}
           required
           error={error}
           maxLength={50}
@@ -133,7 +132,7 @@ export default function EditCategoryScreen() {
         {/* Color Selector */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Color
+            {t('common:categories.color')}
           </Text>
           <View style={styles.colorGrid}>
             {CATEGORY_COLOR_PALETTE.map((color) => (
@@ -160,7 +159,7 @@ export default function EditCategoryScreen() {
         {/* Icon Selector */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Icon
+            {t('common:categories.icon')}
           </Text>
           <View style={styles.iconGrid}>
             {CATEGORY_ICONS.map((icon) => (
@@ -191,7 +190,7 @@ export default function EditCategoryScreen() {
         {/* Preview */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Preview
+            {t('common:categories.preview')}
           </Text>
           <Card variant="elevated" style={styles.preview}>
             <View style={styles.previewContent}>
@@ -203,7 +202,7 @@ export default function EditCategoryScreen() {
                 />
               </View>
               <Text variant="titleLarge" style={styles.previewText}>
-                {name || 'Category Name'}
+                {name || t('common:categories.name')}
               </Text>
             </View>
           </Card>
@@ -215,7 +214,7 @@ export default function EditCategoryScreen() {
             onPress={() => router.back()}
             variant="outlined"
             style={styles.button}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button
             onPress={handleSave}
@@ -223,7 +222,7 @@ export default function EditCategoryScreen() {
             loading={saving}
             disabled={saving}
             style={styles.button}>
-            Save Changes
+            {t('common:categories.saveButton')}
           </Button>
         </View>
 
@@ -234,7 +233,7 @@ export default function EditCategoryScreen() {
             variant="outlined"
             textStyle={{ color: theme.colors.error }}
             style={{ borderColor: theme.colors.error }}>
-            Delete Category
+            {t('common:categories.deleteButton')}
           </Button>
         </View>
       </ScrollView>

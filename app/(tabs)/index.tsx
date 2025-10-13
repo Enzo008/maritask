@@ -1,15 +1,18 @@
-import React, { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Text, FAB, useTheme, Snackbar, IconButton } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { format } from 'date-fns';
-import { useTaskStore } from '@/store/taskStore';
-import { TaskList } from '@/components/tasks/TaskList';
 import { SearchModal } from '@/components/search';
+import { TaskList } from '@/components/tasks/TaskList';
 import { spacing } from '@/constants/spacing';
+import { useTaskStore } from '@/store/taskStore';
+import { format } from 'date-fns';
+import { enUS, es } from 'date-fns/locale';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { FAB, IconButton, ProgressBar, Snackbar, Text, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function TodayScreen() {
+  const { t, i18n } = useTranslation(['tasks', 'common']);
   const theme = useTheme();
   const router = useRouter();
   
@@ -22,6 +25,23 @@ export default function TodayScreen() {
 
   const [refreshing, setRefreshing] = React.useState(false);
   const [searchVisible, setSearchVisible] = useState(false);
+  
+  // Get date-fns locale based on current language
+  const dateLocale = useMemo(() => i18n.language === 'es' ? es : enUS, [i18n.language]);
+
+  // Calculate progress
+  const progress = useMemo(() => {
+    const total = tasks.length;
+    const completedCount = tasks.filter(t => t.status === 'completed').length;
+    const progressValue = total > 0 ? completedCount / total : 0;
+
+    return {
+      value: progressValue,
+      completed: completedCount,
+      total: total,
+      percentage: Math.round(progressValue * 100),
+    };
+  }, [tasks]);
 
   // Fetch tasks when screen comes into focus
   useFocusEffect(
@@ -61,7 +81,7 @@ export default function TodayScreen() {
   }, [router]);
 
   // Get today's date formatted
-  const todayFormatted = format(new Date(), 'EEEE, MMMM d');
+  const todayFormatted = format(new Date(), 'EEEE, MMMM d', { locale: dateLocale });
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -70,7 +90,7 @@ export default function TodayScreen() {
         <View style={styles.headerContent}>
           <View>
             <Text variant="headlineMedium" style={styles.title}>
-              Today
+              {t('tasks:today')}
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
               {todayFormatted}
@@ -83,6 +103,25 @@ export default function TodayScreen() {
             iconColor={theme.colors.onSurface}
           />
         </View>
+
+        {/* Progress Bar */}
+        {progress.total > 0 && (
+          <View style={styles.progressContainer}>
+            <View style={styles.progressHeader}>
+              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+                {t('tasks:progress.completed', { completed: progress.completed, total: progress.total })}
+              </Text>
+              <Text variant="bodySmall" style={{ color: theme.colors.primary, fontWeight: '600' }}>
+                {progress.percentage}%
+              </Text>
+            </View>
+            <ProgressBar
+              progress={progress.value}
+              color={theme.colors.primary}
+              style={styles.progressBar}
+            />
+          </View>
+        )}
       </View>
 
       {/* Task List */}
@@ -91,20 +130,23 @@ export default function TodayScreen() {
         onToggle={handleToggle}
         onPress={handleTaskPress}
         loading={loading}
-        emptyTitle="No tasks for today"
-        emptyDescription="Create a task to get started"
-        emptyActionLabel="Create Task"
+        emptyTitle={t('tasks:list.empty')}
+        emptyDescription={t('tasks:list.emptyDescription')}
+        emptyActionLabel={t('tasks:actions.newTask')}
         onEmptyAction={handleCreateTask}
         showCategory={true}
         testID="today-task-list"
         onRefresh={handleRefresh}
         refreshing={refreshing}
       />
+
       <FAB
         icon="plus"
         style={[styles.fab, { backgroundColor: theme.colors.primary }]}
         onPress={handleCreateTask}
-        label="New Task"
+        label={t('tasks:actions.newTask')}
+        accessibilityLabel={t('tasks:actions.newTask')}
+        accessibilityHint={t('tasks:create.titlePlaceholder')}
       />
 
       {/* Error Snackbar */}
@@ -113,7 +155,7 @@ export default function TodayScreen() {
         onDismiss={clearError}
         duration={3000}
         action={{
-          label: 'Dismiss',
+          label: t('common:actions.dismiss'),
           onPress: clearError,
         }}>
         {error}
@@ -151,6 +193,20 @@ const styles = StyleSheet.create({
   title: {
     marginBottom: spacing.xs,
   },
+  progressContainer: {
+    marginTop: spacing.md,
+  },
+  progressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  progressBar: {
+    height: 8,
+    borderRadius: 4,
+  },
+
   fab: {
     position: 'absolute',
     right: spacing.md,

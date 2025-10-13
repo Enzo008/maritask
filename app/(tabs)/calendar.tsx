@@ -9,21 +9,49 @@ import { spacing } from '@/constants/spacing';
 import { useTaskStore } from '@/store/taskStore';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { addWeeks, eachDayOfInterval, endOfWeek, format, isSameDay, parseISO, startOfWeek, subWeeks } from 'date-fns';
+import { enUS, es } from 'date-fns/locale';
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Calendar } from 'react-native-calendars';
+import { Calendar, LocaleConfig } from 'react-native-calendars';
 import { FAB, SegmentedButtons, Snackbar, Text, useTheme } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+// Configure calendar locales
+LocaleConfig.locales['es'] = {
+  monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+  monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+  dayNames: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+  dayNamesShort: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
+  today: 'Hoy'
+};
+
+LocaleConfig.locales['en'] = {
+  monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  monthNamesShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  dayNamesShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  today: 'Today'
+};
 
 type CalendarView = 'day' | 'week' | 'month';
 
 export default function CalendarScreen() {
+  const { t, i18n } = useTranslation(['tasks', 'common']);
   const theme = useTheme();
   const router = useRouter();
 
   const [view, setView] = useState<CalendarView>('month');
   const [selectedDate, setSelectedDate] = useState(new Date());
+  
+  // Get date-fns locale based on current language
+  const dateLocale = useMemo(() => i18n.language === 'es' ? es : enUS, [i18n.language]);
+  
+  // Set calendar locale when language changes
+  useEffect(() => {
+    LocaleConfig.defaultLocale = i18n.language === 'es' ? 'es' : 'en';
+  }, [i18n.language]);
   
   const tasks = useTaskStore((state) => state.allTasks);
   const loading = useTaskStore((state) => state.loading);
@@ -113,10 +141,10 @@ export default function CalendarScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Text variant="headlineMedium" style={styles.title}>
-          Calendar
+          {t('tasks:calendar')}
         </Text>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          {format(selectedDate, 'MMMM d, yyyy')}
+          {format(selectedDate, 'MMMM d, yyyy', { locale: dateLocale })}
         </Text>
       </View>
 
@@ -126,9 +154,9 @@ export default function CalendarScreen() {
           value={view}
           onValueChange={(value) => setView(value as CalendarView)}
           buttons={[
-            { value: 'day', label: 'Day' },
-            { value: 'week', label: 'Week' },
-            { value: 'month', label: 'Month' },
+            { value: 'day', label: t('common:calendar.day') },
+            { value: 'week', label: t('common:calendar.week') },
+            { value: 'month', label: t('common:calendar.month') },
           ]}
         />
       </View>
@@ -138,9 +166,9 @@ export default function CalendarScreen() {
         onToggle={handleToggle}
         onPress={handleTaskPress}
         loading={loading}
-        emptyTitle="No tasks"
-        emptyDescription="No tasks for this date"
-        emptyActionLabel="Create Task"
+        emptyTitle={t('tasks:list.empty')}
+        emptyDescription={t('tasks:list.emptyDescription')}
+        emptyActionLabel={t('tasks:actions.newTask')}
         onEmptyAction={handleCreateTask}
         showCategory={true}
         testID="calendar-task-list"
@@ -181,7 +209,7 @@ export default function CalendarScreen() {
                     onPress={goToPreviousWeek}
                   />
                   <Text variant="titleMedium">
-                    {format(weekStart, 'MMM d')} - {format(weekEnd, 'MMM d, yyyy')}
+                    {format(weekStart, 'MMM d', { locale: dateLocale })} - {format(weekEnd, 'MMM d, yyyy', { locale: dateLocale })}
                   </Text>
                   <MaterialCommunityIcons
                     name="chevron-right"
@@ -199,10 +227,10 @@ export default function CalendarScreen() {
                     return (
                       <View key={day.toISOString()} style={[styles.weekDay, isSelected && { backgroundColor: `${theme.colors.primary}20` }]}>
                         <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                          {format(day, 'EEE')}
+                          {format(day, 'EEE', { locale: dateLocale })}
                         </Text>
                         <Text variant="titleMedium" style={{ color: isSelected ? theme.colors.primary : theme.colors.onSurface }}>
-                          {format(day, 'd')}
+                          {format(day, 'd', { locale: dateLocale })}
                         </Text>
                         {dayTasks.length > 0 && (
                           <View style={[styles.taskDot, { backgroundColor: theme.colors.primary }]} />
@@ -216,9 +244,12 @@ export default function CalendarScreen() {
 
             {/* Section Title */}
             <Text variant="titleMedium" style={styles.sectionTitle}>
-              {view === 'day' && `Tasks for ${format(selectedDate, 'MMMM d')}`}
-              {view === 'week' && `Tasks this week (${format(weekStart, 'MMM d')} - ${format(weekEnd, 'MMM d')})`}
-              {view === 'month' && `Tasks for ${format(selectedDate, 'MMMM d')}`}
+              {view === 'day' && t('common:time.tasksFor', { date: format(selectedDate, 'MMMM d', { locale: dateLocale }) })}
+              {view === 'week' && t('common:time.tasksThisWeek', { 
+                start: format(weekStart, 'MMM d', { locale: dateLocale }), 
+                end: format(weekEnd, 'MMM d', { locale: dateLocale }) 
+              })}
+              {view === 'month' && t('common:time.tasksFor', { date: format(selectedDate, 'MMMM d', { locale: dateLocale }) })}
             </Text>
           </>
         }
@@ -229,7 +260,7 @@ export default function CalendarScreen() {
         icon="plus"
         style={[styles.fab, { backgroundColor: theme.colors.primary }]}
         onPress={handleCreateTask}
-        label="New Task"
+        label={t('tasks:actions.newTask')}
       />
 
       {/* Error Snackbar */}
@@ -238,7 +269,7 @@ export default function CalendarScreen() {
         onDismiss={clearError}
         duration={3000}
         action={{
-          label: 'Dismiss',
+          label: t('common:actions.dismiss'),
           onPress: clearError,
         }}>
         {error}

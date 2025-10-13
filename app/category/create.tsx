@@ -3,20 +3,22 @@
  * Form to create a new category with color and icon selection
  */
 
+import { Button, Card, Input } from '@/components/ui';
+import { iconSize } from '@/constants/dimensions';
+import { spacing } from '@/constants/spacing';
+import { useCategoryStore } from '@/store/categoryStore';
+import type { CreateCategoryInput } from '@/types';
+import { CATEGORY_COLOR_PALETTE, CATEGORY_ICONS } from '@/types';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { StyleSheet, View, ScrollView, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useCategoryStore } from '@/store/categoryStore';
-import { Button, Input, Card } from '@/components/ui';
-import { spacing } from '@/constants/spacing';
-import { iconSize } from '@/constants/dimensions';
-import type { CreateCategoryInput } from '@/types';
-import { CATEGORY_ICONS, CATEGORY_COLOR_PALETTE } from '@/types';
 
 export default function CreateCategoryScreen() {
+  const { t } = useTranslation(['common', 'errors']);
   const theme = useTheme();
   const router = useRouter();
   const createCategory = useCategoryStore((state) => state.createCategory);
@@ -29,7 +31,7 @@ export default function CreateCategoryScreen() {
 
   const handleCreate = async () => {
     if (!name.trim()) {
-      setError('Category name is required');
+      setError(t('common:categories.nameRequired'));
       return;
     }
 
@@ -47,7 +49,7 @@ export default function CreateCategoryScreen() {
       await createCategory(input);
       router.back();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create category');
+      setError(err instanceof Error ? err.message : t('errors:categories.createFailed'));
     } finally {
       setLoading(false);
     }
@@ -56,16 +58,13 @@ export default function CreateCategoryScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView style={styles.content}>
-        <Text variant="headlineMedium" style={styles.title}>
-          New Category
-        </Text>
 
         {/* Category Name */}
         <Input
-          label="Category Name"
+          label={t('common:categories.name')}
           value={name}
           onChangeText={setName}
-          placeholder="Enter category name"
+          placeholder={t('common:categories.namePlaceholder')}
           required
           error={error}
           maxLength={50}
@@ -74,7 +73,7 @@ export default function CreateCategoryScreen() {
         {/* Color Selector */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Color
+            {t('common:categories.color')}
           </Text>
           <View style={styles.colorGrid}>
             {CATEGORY_COLOR_PALETTE.map((color) => (
@@ -101,7 +100,7 @@ export default function CreateCategoryScreen() {
         {/* Icon Selector */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Icon
+            {t('common:categories.icon')}
           </Text>
           <View style={styles.iconGrid}>
             {CATEGORY_ICONS.map((icon) => (
@@ -132,7 +131,7 @@ export default function CreateCategoryScreen() {
         {/* Preview */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Preview
+            {t('common:categories.preview')}
           </Text>
           <Card variant="elevated" style={styles.preview}>
             <View style={styles.previewContent}>
@@ -144,7 +143,7 @@ export default function CreateCategoryScreen() {
                 />
               </View>
               <Text variant="titleLarge" style={styles.previewText}>
-                {name || 'Category Name'}
+                {name || t('common:categories.name')}
               </Text>
             </View>
           </Card>
@@ -156,7 +155,7 @@ export default function CreateCategoryScreen() {
             onPress={() => router.back()}
             variant="outlined"
             style={styles.button}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button
             onPress={handleCreate}
@@ -164,7 +163,7 @@ export default function CreateCategoryScreen() {
             loading={loading}
             disabled={loading}
             style={styles.button}>
-            Create Category
+            {t('common:categories.createButton')}
           </Button>
         </View>
       </ScrollView>

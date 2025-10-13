@@ -1,0 +1,83 @@
+{
+  "title": "Tareas",
+  "today": "Hoy",
+  "calendar": "Calendario",
+  "categories": "Categorías",
+  "create": {
+    "title": "Nueva Tarea",
+    "titleLabel": "Título",
+    "titlePlaceholder": "Ingresa el título de la tarea",
+    "descriptionLabel": "Descripción",
+    "descriptionPlaceholder": "Agrega detalles (opcional)",
+    "success": "Tarea creada exitosamente",
+    "button": "Crear Tarea"
+  },
+  "detail": {
+    "title": "Detalles de la Tarea",
+    "description": "Descripción",
+    "schedule": "Programación",
+    "scheduledDate": "Fecha y Hora Programada",
+    "priority": "Prioridad",
+    "status": "Estado",
+    "category": "Categoría",
+    "editButton": "Editar Tarea",
+    "deleteButton": "Eliminar Tarea"
+  },
+  "priority": {
+    "label": "Prioridad",
+    "low": "Baja",
+    "medium": "Media",
+    "high": "Alta",
+    "critical": "Crítica"
+  },
+  "status": {
+    "todo": "Por Hacer",
+    "in_progress": "En Progreso",
+    "completed": "Completada",
+    "archived": "Archivada",
+    "markComplete": "Marcar como Completada",
+    "markIncomplete": "Marcar como Incompleta"
+  },
+  "list": {
+    "pending": "Pendientes",
+    "completed": "Completadas",
+    "overdue": "Vencidas",
+    "empty": "No hay tareas para hoy",
+    "emptyDescription": "Crea una tarea para comenzar"
+  },
+  "progress": {
+    "completed": "{{completed}} de {{total}} tareas completadas"
+  },
+  "actions": {
+    "newTask": "Nueva Tarea",
+    "markComplete": "Marcar como Completada",
+    "markIncomplete": "Marcar como Incompleta",
+    "delete": "Eliminar Tarea",
+    "deleteTitle": "Eliminar Tarea",
+    "deleteConfirm": "¿Estás seguro de que quieres eliminar \"{{title}}\"? Esta acción no se puede deshacer.",
+    "complete": "Completar",
+    "undo": "Deshacer"
+  },
+  "recurrence": {
+    "repeat": "Repetir esta tarea",
+    "daily": "Diariamente",
+    "weekly": "Semanalmente",
+    "monthly": "Mensualmente"
+  },
+  "form": {
+    "category": "Categoría",
+    "categoryNone": "Ninguna",
+    "date": "Fecha y Hora Programada",
+    "time": "Hora (opcional)",
+    "dueDate": "Fecha de Vencimiento"
+  },
+  "edit": {
+    "title": "Editar Tarea",
+    "button": "Guardar Cambios",
+    "loading": "Cargando tarea...",
+    "titleLabel": "Título",
+    "titlePlaceholder": "Ingresa el título de la tarea",
+    "descriptionLabel": "Descripción",
+    "descriptionPlaceholder": "Agrega detalles (opcional)"
+  }
+}

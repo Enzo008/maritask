@@ -3,14 +3,14 @@
  * Display task status with color coding
  */
 
-import React from 'react';
-import { View, ViewStyle } from 'react-native';
-import { Text } from 'react-native-paper';
 import { taskStatus } from '@/constants/colors';
-import { spacing, borderRadius } from '@/constants/spacing';
+import { borderRadius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import type { TaskStatus } from '@/types';
-import { STATUS_LABELS } from '@/types';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { View, ViewStyle } from 'react-native';
+import { Text } from 'react-native-paper';
 
 export interface StatusBadgeProps {
   status: TaskStatus;
@@ -25,6 +25,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   style,
   testID,
 }) => {
+  const { t } = useTranslation('tasks');
+  
   const getStatusColor = (): string => {
     switch (status) {
       case 'todo':
@@ -40,8 +42,23 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     }
   };
 
+  const getStatusLabel = (): string => {
+    switch (status) {
+      case 'todo':
+        return t('status.todo');
+      case 'in_progress':
+        return t('status.in_progress');
+      case 'completed':
+        return t('status.completed');
+      case 'archived':
+        return t('status.archived');
+      default:
+        return t('status.todo');
+    }
+  };
+
   const statusColor = getStatusColor();
-  const label = STATUS_LABELS[status];
+  const label = getStatusLabel();
 
   const badgeStyle: ViewStyle = {
     backgroundColor: `${statusColor}15`, // 15% opacity

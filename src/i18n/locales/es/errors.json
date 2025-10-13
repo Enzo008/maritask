@@ -1,0 +1,26 @@
+{
+  "generic": "Algo salió mal",
+  "network": "Error de red. Por favor verifica tu conexión.",
+  "notFound": "No encontrado",
+  "unauthorized": "Acceso no autorizado",
+  "tasks": {
+    "createFailed": "Error al crear la tarea",
+    "updateFailed": "Error al actualizar la tarea",
+    "deleteFailed": "Error al eliminar la tarea",
+    "loadFailed": "Error al cargar las tareas",
+    "notFound": "Tarea no encontrada",
+    "titleRequired": "El título es requerido"
+  },
+  "notifications": {
+    "permissionDenied": "Permisos de notificación no otorgados",
+    "scheduleFailed": "Error al programar la notificación",
+    "sendFailed": "Error al enviar la notificación"
+  },
+  "categories": {
+    "createFailed": "Error al crear la categoría",
+    "updateFailed": "Error al actualizar la categoría",
+    "deleteFailed": "Error al eliminar la categoría",
+    "loadFailed": "Error al cargar las categorías",
+    "notFound": "Categoría no encontrada"
+  }
+}

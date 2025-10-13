@@ -1,0 +1,63 @@
+{
+  "title": "Configuración",
+  "subtitle": "Personaliza tu experiencia",
+  "appearance": {
+    "title": "Apariencia",
+    "darkMode": "Modo Oscuro",
+    "language": "Idioma",
+    "current": "Actual: {{mode}}",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "test": "Probar Notificación",
+    "testDescription": "Enviar una notificación de prueba en 2 segundos",
+    "testScheduled": "Prueba Programada",
+    "testMessage": "Una notificación de prueba aparecerá en 2 segundos",
+    "instant": "Notificación Instantánea",
+    "instantDescription": "Enviar una notificación inmediata",
+    "instantSent": "Enviada",
+    "instantMessage": "¡Notificación instantánea enviada!",
+    "viewScheduled": "Ver Programadas",
+    "viewScheduledDescription": "Ver todas las notificaciones programadas",
+    "noScheduled": "Sin Notificaciones Programadas",
+    "noScheduledMessage": "No tienes notificaciones programadas en este momento",
+    "scheduledCount": "Notificaciones Programadas ({{count}})",
+    "permissionsRequired": "Permisos Requeridos",
+    "permissionsMessage": "Por favor habilita las notificaciones en la configuración de tu dispositivo"
+  },
+  "about": {
+    "title": "Acerca de",
+    "version": "Versión",
+    "description": "Una aplicación simple y elegante para gestionar tareas"
+  },
+  "statistics": {
+    "title": "Estadísticas",
+    "totalTasks": "Total de Tareas",
+    "completedTasks": "Tareas Completadas",
+    "categories": "Categorías",
+    "tasksCreated": "{{count}} tareas creadas",
+    "tasksCompleted": "{{count}} tareas completadas",
+    "categoriesCount": "{{count}} categorías"
+  },
+  "database": {
+    "title": "Base de Datos",
+    "storage": "Almacenamiento",
+    "storageDescription": "Base de datos local SQLite",
+    "export": "Exportar Datos",
+    "exportDescription": "Exporta tus datos (Próximamente)",
+    "reset": "Restablecer Todos los Datos",
+    "resetDescription": "Eliminar todas las tareas y restablecer la app",
+    "resetConfirm": "¿Restablecer Todos los Datos?",
+    "resetMessage": "Esto eliminará permanentemente todas las tareas. Las categorías se restablecerán a los valores predeterminados. Esta acción no se puede deshacer.",
+    "resetSuccess": "Todos los datos han sido restablecidos",
+    "resetError": "Error al restablecer los datos"
+  },
+  "language": {
+    "select": "Seleccionar Idioma",
+    "english": "English",
+    "spanish": "Español"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "app": {
+    "name": "TaskManager",
+    "tagline": "Organiza tu día"
+  },
+  "actions": {
+    "create": "Crear",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "confirm": "Confirmar",
+    "back": "Atrás",
+    "done": "Hecho",
+    "retry": "Reintentar",
+    "dismiss": "Descartar"
+  },
+  "time": {
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "tomorrow": "Mañana",
+    "am": "AM",
+    "pm": "PM",
+    "noDate": "Sin fecha",
+    "justNow": "justo ahora",
+    "minutesAgo": "hace {{count}} minuto",
+    "minutesAgo_other": "hace {{count}} minutos",
+    "hoursAgo": "hace {{count}} hora",
+    "hoursAgo_other": "hace {{count}} horas",
+    "daysAgo": "hace {{count}} día",
+    "daysAgo_other": "hace {{count}} días",
+    "tasksFor": "Tareas para {{date}}",
+    "tasksThisWeek": "Tareas esta semana ({{start}} - {{end}})"
+  },
+  "calendar": {
+    "day": "Día",
+    "week": "Semana",
+    "month": "Mes",
+    "agenda": "Agenda"
+  },
+  "months": {
+    "january": "Enero",
+    "february": "Febrero",
+    "march": "Marzo",
+    "april": "Abril",
+    "may": "Mayo",
+    "june": "Junio",
+    "july": "Julio",
+    "august": "Agosto",
+    "september": "Septiembre",
+    "october": "Octubre",
+    "november": "Noviembre",
+    "december": "Diciembre"
+  },
+  "days": {
+    "monday": "Lunes",
+    "tuesday": "Martes",
+    "wednesday": "Miércoles",
+    "thursday": "Jueves",
+    "friday": "Viernes",
+    "saturday": "Sábado",
+    "sunday": "Domingo",
+    "mon": "Lun",
+    "tue": "Mar",
+    "wed": "Mié",
+    "thu": "Jue",
+    "fri": "Vie",
+    "sat": "Sáb",
+    "sun": "Dom"
+  },
+  "empty": {
+    "title": "Nada por aquí aún",
+    "description": "Comienza creando algo nuevo"
+  },
+  "categories": {
+    "new": "Nueva Categoría",
+    "edit": "Editar Categoría",
+    "name": "Nombre de Categoría",
+    "namePlaceholder": "Ingresa el nombre de la categoría",
+    "nameRequired": "El nombre de la categoría es requerido",
+    "color": "Color",
+    "icon": "Ícono",
+    "preview": "Vista Previa",
+    "createButton": "Crear Categoría",
+    "saveButton": "Guardar Cambios",
+    "deleteButton": "Eliminar Categoría",
+    "deleteConfirm": "¿Estás seguro de que quieres eliminar esta categoría? Las tareas en esta categoría no serán eliminadas.",
+    "deleteSuccess": "Categoría eliminada exitosamente",
+    "loading": "Cargando categoría...",
+    "default": "Predeterminada"
+  }
+}

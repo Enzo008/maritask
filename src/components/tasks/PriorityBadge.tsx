@@ -3,14 +3,14 @@
  * Display task priority with color coding
  */
 
-import React from 'react';
-import { View, ViewStyle } from 'react-native';
-import { Text } from 'react-native-paper';
 import { taskPriority } from '@/constants/colors';
-import { spacing, borderRadius } from '@/constants/spacing';
+import { borderRadius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import type { TaskPriority } from '@/types';
-import { PRIORITY_LABELS } from '@/types';
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { View, ViewStyle } from 'react-native';
+import { Text } from 'react-native-paper';
 
 export interface PriorityBadgeProps {
   priority: TaskPriority;
@@ -25,6 +25,8 @@ export const PriorityBadge: React.FC<PriorityBadgeProps> = ({
   style,
   testID,
 }) => {
+  const { t } = useTranslation('tasks');
+  
   const getPriorityColor = (): string => {
     switch (priority) {
       case 1:
@@ -40,8 +42,23 @@ export const PriorityBadge: React.FC<PriorityBadgeProps> = ({
     }
   };
 
+  const getPriorityLabel = (): string => {
+    switch (priority) {
+      case 1:
+        return t('priority.low');
+      case 2:
+        return t('priority.medium');
+      case 3:
+        return t('priority.high');
+      case 4:
+        return t('priority.critical');
+      default:
+        return t('priority.medium');
+    }
+  };
+
   const priorityColor = getPriorityColor();
-  const label = PRIORITY_LABELS[priority];
+  const label = getPriorityLabel();
 
   const badgeStyle: ViewStyle = {
     backgroundColor: `${priorityColor}15`, // 15% opacity

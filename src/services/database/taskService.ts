@@ -3,21 +3,30 @@
  * CRUD operations for tasks
  */
 
-import { getDatabase } from './connection';
-import { getTodayStringUTC } from '@/utils/dateUtils';
 import type {
-  Task,
-  CreateTaskInput,
-  UpdateTaskInput,
-  TaskFilters,
-  TaskRow,
-  TaskWithCategory,
+    CreateTaskInput,
+    Task,
+    TaskFilters,
+    TaskRow,
+    TaskWithCategory,
+    UpdateTaskInput,
 } from '@/types';
+import { getTodayStringUTC } from '@/utils/dateUtils';
+import { getDatabase } from './connection';
 
 /**
  * Map database row to Task object
  */
 function mapRowToTask(row: any): Task {
+  // Parse notification_ids from JSON string
+  let notificationIds: string[] = [];
+  try {
+    notificationIds = row.notification_ids ? JSON.parse(row.notification_ids) : [];
+  } catch (error) {
+    console.error('Failed to parse notification_ids:', error);
+    notificationIds = [];
+  }
+
   return {
     id: row.id,
     title: row.title,
@@ -30,7 +39,8 @@ function mapRowToTask(row: any): Task {
     parentTaskId: row.parent_task_id,
     isRecurring: row.is_recurring === 1,
     recurrencePattern: row.recurrence_pattern ? JSON.parse(row.recurrence_pattern) : null,
-    notificationId: row.notification_id || null,
+    notificationId: row.notification_id || null, // Deprecated
+    notificationIds: notificationIds,
     completedAt: row.completed_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -296,6 +306,10 @@ export async function updateTask(id: string, updates: UpdateTaskInput): Promise<
       fields.push('notification_id = ?');
       values.push(updates.notificationId);
     }
+    if (updates.notificationIds !== undefined) {
+      fields.push('notification_ids = ?');
+      values.push(JSON.stringify(updates.notificationIds));
+    }
     if (updates.priority !== undefined) {
       fields.push('priority = ?');
       values.push(updates.priority);
@@ -394,6 +408,7 @@ export async function getSubtasks(parentTaskId: string): Promise<Task[]> {
 /**
  * Get tasks starting today (planned for today)
  * Dates are stored in UTC, so we convert today to UTC for comparison
+ * Returns ALL tasks for today (including completed) for better context
  */
 export async function getTasksDueToday(): Promise<TaskWithCategory[]> {
   const db = await getDatabase();
@@ -408,8 +423,13 @@ export async function getTasksDueToday(): Promise<TaskWithCategory[]> {
       FROM tasks t
       LEFT JOIN categories c ON t.category_id = c.id
       WHERE t.start_date = ?
-        AND t.status IN ('todo', 'in_progress')
-      ORDER BY t.priority DESC, t.created_at ASC
+      ORDER BY 
+        CASE 
+          WHEN t.status = 'completed' THEN 1 
+          ELSE 0 
+        END,
+        t.priority DESC, 
+        t.created_at ASC
     `;
 
     const rows = await db.getAllAsync(query, [todayUTC]);

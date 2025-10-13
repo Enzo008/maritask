@@ -1,0 +1,83 @@
+{
+  "title": "Tasks",
+  "today": "Today",
+  "calendar": "Calendar",
+  "categories": "Categories",
+  "create": {
+    "title": "New Task",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Enter task title",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Add details (optional)",
+    "success": "Task created successfully",
+    "button": "Create Task"
+  },
+  "detail": {
+    "title": "Task Details",
+    "description": "Description",
+    "schedule": "Schedule",
+    "scheduledDate": "Scheduled Date & Time",
+    "priority": "Priority",
+    "status": "Status",
+    "category": "Category",
+    "editButton": "Edit Task",
+    "deleteButton": "Delete Task"
+  },
+  "priority": {
+    "label": "Priority",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "status": {
+    "todo": "To Do",
+    "in_progress": "In Progress",
+    "completed": "Completed",
+    "archived": "Archived",
+    "markComplete": "Mark Complete",
+    "markIncomplete": "Mark Incomplete"
+  },
+  "list": {
+    "pending": "Pending",
+    "completed": "Completed",
+    "overdue": "Overdue",
+    "empty": "No tasks for today",
+    "emptyDescription": "Create a task to get started"
+  },
+  "progress": {
+    "completed": "{{completed}} of {{total}} tasks completed"
+  },
+  "actions": {
+    "newTask": "New Task",
+    "markComplete": "Mark Complete",
+    "markIncomplete": "Mark Incomplete",
+    "delete": "Delete Task",
+    "deleteTitle": "Delete Task",
+    "deleteConfirm": "Are you sure you want to delete \"{{title}}\"? This action cannot be undone.",
+    "complete": "Complete",
+    "undo": "Undo"
+  },
+  "recurrence": {
+    "repeat": "Repeat this task",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly"
+  },
+  "form": {
+    "category": "Category",
+    "categoryNone": "None",
+    "date": "Scheduled Date & Time",
+    "time": "Time (optional)",
+    "dueDate": "Due Date"
+  },
+  "edit": {
+    "title": "Edit Task",
+    "button": "Save Changes",
+    "loading": "Loading task...",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Enter task title",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Add details (optional)"
+  }
+}

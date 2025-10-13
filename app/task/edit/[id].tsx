@@ -13,13 +13,16 @@ import type { TaskPriority, UpdateTaskInput } from '@/types';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { format, parseISO } from 'date-fns';
+import { enUS, es } from 'date-fns/locale';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SegmentedButtons, Text, useTheme } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function EditTaskScreen() {
+  const { t, i18n } = useTranslation(['tasks', 'common', 'errors']);
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,6 +30,9 @@ export default function EditTaskScreen() {
   const updateTask = useTaskStore((state) => state.updateTask);
   const categories = useCategoryStore((state) => state.categories);
   const fetchCategories = useCategoryStore((state) => state.fetchCategories);
+
+  // Get date-fns locale based on current language
+  const dateLocale = useMemo(() => i18n.language === 'es' ? es : enUS, [i18n.language]);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -54,7 +60,7 @@ export default function EditTaskScreen() {
         setDescription(task.description || '');
         setSelectedCategoryId(task.categoryId);
         setPriority(task.priority);
-        setDueDate(task.dueDate ? parseISO(task.dueDate) : new Date());
+        setDueDate(task.startDate ? parseISO(task.startDate) : new Date());
       } else {
         setError('Task not found');
       }
@@ -67,7 +73,7 @@ export default function EditTaskScreen() {
 
   const handleSave = async () => {
     if (!title.trim()) {
-      setError('Title is required');
+      setError(t('errors:tasks.titleRequired'));
       return;
     }
 
@@ -80,7 +86,7 @@ export default function EditTaskScreen() {
       const updates: UpdateTaskInput = {
         title: title.trim(),
         description: description.trim() || null,
-        dueDate: format(dueDate, 'yyyy-MM-dd'),
+        startDate: format(dueDate, 'yyyy-MM-dd'),
         priority: priority,
         categoryId: selectedCategoryId,
       };
@@ -88,7 +94,7 @@ export default function EditTaskScreen() {
       await updateTask(id, updates);
       router.back();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update task');
+      setError(err instanceof Error ? err.message : t('errors:tasks.updateFailed'));
     } finally {
       setSaving(false);
     }
@@ -102,7 +108,7 @@ export default function EditTaskScreen() {
   };
 
   if (loading) {
-    return <LoadingSpinner fullScreen message="Loading task..." />;
+    return <LoadingSpinner fullScreen message={t('tasks:edit.loading')} />;
   }
 
   if (error && !title) {
@@ -121,20 +127,20 @@ export default function EditTaskScreen() {
           keyboardShouldPersistTaps="handled">
 
           <Input
-            label="Title"
+            label={t('tasks:edit.titleLabel')}
             value={title}
             onChangeText={setTitle}
-            placeholder="Enter task title"
+            placeholder={t('tasks:edit.titlePlaceholder')}
             required
             error={error}
             maxLength={255}
           />
 
           <Input
-            label="Description"
+            label={t('tasks:edit.descriptionLabel')}
             value={description}
             onChangeText={setDescription}
-            placeholder="Add details (optional)"
+            placeholder={t('tasks:edit.descriptionPlaceholder')}
             multiline
             numberOfLines={4}
           />
@@ -142,16 +148,16 @@ export default function EditTaskScreen() {
           {/* Priority Selector */}
           <View style={styles.section}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
-              Priority
+              {t('tasks:priority.label')}
             </Text>
             <SegmentedButtons
               value={priority.toString()}
               onValueChange={(value) => setPriority(parseInt(value) as TaskPriority)}
               buttons={[
-                { value: '1', label: 'Low' },
-                { value: '2', label: 'Medium' },
-                { value: '3', label: 'High' },
-                { value: '4', label: 'Critical' },
+                { value: '1', label: t('tasks:priority.low') },
+                { value: '2', label: t('tasks:priority.medium') },
+                { value: '3', label: t('tasks:priority.high') },
+                { value: '4', label: t('tasks:priority.critical') },
               ]}
             />
           </View>
@@ -159,7 +165,7 @@ export default function EditTaskScreen() {
           {/* Category Selector */}
           <View style={styles.section}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
-              Category
+              {t('tasks:form.category')}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
               <Pressable
@@ -171,7 +177,7 @@ export default function EditTaskScreen() {
                 <Text
                   variant="labelLarge"
                   style={{ color: !selectedCategoryId ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant }}>
-                  None
+                  {t('tasks:form.categoryNone')}
                 </Text>
               </Pressable>
               {categories.map((category) => (
@@ -200,7 +206,7 @@ export default function EditTaskScreen() {
           {/* Due Date */}
           <View style={styles.section}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
-              Due Date
+              {t('tasks:form.dueDate')}
             </Text>
             <Pressable
               style={styles.dateButton}
@@ -211,7 +217,7 @@ export default function EditTaskScreen() {
                 color={theme.colors.primary}
               />
               <Text variant="bodyLarge">
-                {format(dueDate, 'EEEE, MMMM d, yyyy')}
+                {format(dueDate, 'EEEE, MMMM d, yyyy', { locale: dateLocale })}
               </Text>
             </Pressable>
             {showDatePicker && (
@@ -230,7 +236,7 @@ export default function EditTaskScreen() {
               onPress={() => router.back()}
               variant="outlined"
               style={styles.button}>
-              Cancel
+              {t('common:actions.cancel')}
             </Button>
             <Button
               onPress={handleSave}
@@ -238,7 +244,7 @@ export default function EditTaskScreen() {
               loading={saving}
               disabled={saving}
               style={styles.button}>
-              Save Changes
+              {t('tasks:edit.button')}
             </Button>
           </View>
         </ScrollView>

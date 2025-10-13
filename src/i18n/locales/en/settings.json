@@ -1,0 +1,63 @@
+{
+  "title": "Settings",
+  "subtitle": "Customize your app experience",
+  "appearance": {
+    "title": "Appearance",
+    "darkMode": "Dark Mode",
+    "language": "Language",
+    "current": "Current: {{mode}}",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "test": "Test Notification",
+    "testDescription": "Send a test notification in 2 seconds",
+    "testScheduled": "Test Scheduled",
+    "testMessage": "A test notification will appear in 2 seconds",
+    "instant": "Instant Notification",
+    "instantDescription": "Send an immediate notification",
+    "instantSent": "Sent",
+    "instantMessage": "Instant notification sent!",
+    "viewScheduled": "View Scheduled",
+    "viewScheduledDescription": "See all scheduled notifications",
+    "noScheduled": "No Scheduled Notifications",
+    "noScheduledMessage": "You have no scheduled notifications at the moment",
+    "scheduledCount": "Scheduled Notifications ({{count}})",
+    "permissionsRequired": "Permissions Required",
+    "permissionsMessage": "Please enable notifications in your device settings"
+  },
+  "about": {
+    "title": "About",
+    "version": "Version",
+    "description": "A simple and elegant task management app"
+  },
+  "statistics": {
+    "title": "Statistics",
+    "totalTasks": "Total Tasks",
+    "completedTasks": "Completed Tasks",
+    "categories": "Categories",
+    "tasksCreated": "{{count}} tasks created",
+    "tasksCompleted": "{{count}} tasks completed",
+    "categoriesCount": "{{count}} categories"
+  },
+  "database": {
+    "title": "Database",
+    "storage": "Storage",
+    "storageDescription": "SQLite local database",
+    "export": "Data Export",
+    "exportDescription": "Export your data (Coming soon)",
+    "reset": "Reset All Data",
+    "resetDescription": "Delete all tasks and reset app",
+    "resetConfirm": "Reset All Data?",
+    "resetMessage": "This will permanently delete all tasks. Categories will be reset to defaults. This action cannot be undone.",
+    "resetSuccess": "All data has been reset",
+    "resetError": "Failed to reset data"
+  },
+  "language": {
+    "select": "Select Language",
+    "english": "English",
+    "spanish": "Español"
+  }
+}

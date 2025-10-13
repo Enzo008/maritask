@@ -3,20 +3,23 @@
  * View and manage a single task
  */
 
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, View, ScrollView } from 'react-native';
-import { Text, useTheme, Divider } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { PriorityBadge, StatusBadge } from '@/components/tasks';
+import { Button, ErrorMessage, LoadingSpinner } from '@/components/ui';
+import { spacing } from '@/constants/spacing';
 import { getTaskById } from '@/services/database/taskService';
 import { useTaskStore } from '@/store/taskStore';
-import { Button, LoadingSpinner, ErrorMessage } from '@/components/ui';
-import { PriorityBadge, StatusBadge } from '@/components/tasks';
-import { spacing } from '@/constants/spacing';
-import { formatFromUTC } from '@/utils/dateUtils';
 import type { Task } from '@/types';
+import { formatFromUTC, formatTime } from '@/utils/dateUtils';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Divider, Text, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function TaskDetailScreen() {
+  const { t } = useTranslation(['tasks', 'common', 'errors']);
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -43,10 +46,10 @@ export default function TaskDetailScreen() {
       if (taskData) {
         setTask(taskData);
       } else {
-        setError('Task not found');
+        setError(t('errors:tasks.notFound'));
       }
     } catch (err) {
-      setError('Failed to load task');
+      setError(t('errors:tasks.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -59,7 +62,7 @@ export default function TaskDetailScreen() {
       await toggleTaskCompletion(task.id);
       await loadTask(); // Reload to get updated status
     } catch (err) {
-      setError('Failed to update task');
+      setError(t('errors:tasks.updateFailed'));
     }
   };
 
@@ -70,18 +73,18 @@ export default function TaskDetailScreen() {
       await deleteTask(task.id);
       router.back();
     } catch (err) {
-      setError('Failed to delete task');
+      setError(t('errors:tasks.deleteFailed'));
     }
   };
 
   if (loading) {
-    return <LoadingSpinner fullScreen message="Loading task..." />;
+    return <LoadingSpinner fullScreen message={t('tasks:detail.title')} />;
   }
 
   if (error || !task) {
     return (
       <ErrorMessage
-        message={error || 'Task not found'}
+        message={error || t('errors:tasks.notFound')}
         onRetry={loadTask}
       />
     );
@@ -107,7 +110,7 @@ export default function TaskDetailScreen() {
         {task.description && (
           <View style={styles.section}>
             <Text variant="titleMedium" style={styles.sectionTitle}>
-              Description
+              {t('tasks:detail.description')}
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
               {task.description}
@@ -115,37 +118,34 @@ export default function TaskDetailScreen() {
           </View>
         )}
 
-        {/* Dates */}
+        {/* Schedule */}
         <View style={styles.section}>
           <Text variant="titleMedium" style={styles.sectionTitle}>
-            Dates
+            {t('tasks:detail.schedule')}
           </Text>
-          <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            Start: {formatFromUTC(task.startDate, 'MMMM d, yyyy')}
-          </Text>
-          {task.dueDate && (
-            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              Due: {formatFromUTC(task.dueDate, 'MMMM d, yyyy')}
-              {task.dueTime && ` at ${task.dueTime}`}
+          <View style={styles.scheduleRow}>
+            <MaterialCommunityIcons
+              name="calendar-start"
+              size={20}
+              color={theme.colors.primary}
+            />
+            <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant, marginLeft: spacing.sm }}>
+              {formatFromUTC(task.startDate, 'EEEE, MMMM d, yyyy')}
+              {task.startTime && ` at ${formatTime(task.startTime)}`}
             </Text>
-          )}
-        </View>
-
-        {/* Metadata */}
-        <View style={styles.section}>
-          <Text variant="titleMedium" style={styles.sectionTitle}>
-            Details
-          </Text>
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            Created: {formatFromUTC(task.createdAt)}
-          </Text>
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            Updated: {formatFromUTC(task.updatedAt)}
-          </Text>
+          </View>
+          
           {task.completedAt && (
-            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              Completed: {formatFromUTC(task.completedAt)}
-            </Text>
+            <View style={[styles.scheduleRow, { marginTop: spacing.sm }]}>
+              <MaterialCommunityIcons
+                name="check-circle"
+                size={20}
+                color={theme.colors.primary}
+              />
+              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant, marginLeft: spacing.sm }}>
+                {t('tasks:status.completed')} {formatFromUTC(task.completedAt)}
+              </Text>
+            </View>
           )}
         </View>
 
@@ -155,21 +155,21 @@ export default function TaskDetailScreen() {
             onPress={() => router.push(`/task/edit/${task.id}` as any)}
             variant="filled"
             style={styles.actionButton}>
-            Edit Task
+            {t('tasks:detail.editButton')}
           </Button>
           
           <Button
             onPress={handleToggle}
             variant="outlined"
             style={styles.actionButton}>
-            {task.status === 'completed' ? 'Mark Incomplete' : 'Mark Complete'}
+            {task.status === 'completed' ? t('tasks:status.markIncomplete') : t('tasks:status.markComplete')}
           </Button>
           
           <Button
             onPress={handleDelete}
             variant="outlined"
             style={styles.actionButton}>
-            Delete Task
+            {t('tasks:detail.deleteButton')}
           </Button>
         </View>
       </ScrollView>
@@ -201,6 +201,10 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     marginBottom: spacing.sm,
+  },
+  scheduleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   actions: {
     gap: spacing.sm,

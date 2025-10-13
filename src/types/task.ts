@@ -34,7 +34,8 @@ export interface Task {
   parentTaskId: string | null; // For subtasks
   isRecurring: boolean;
   recurrencePattern: RecurrencePattern | null;
-  notificationId: string | null; // Expo notification identifier for scheduled notification
+  notificationId: string | null; // Deprecated: Use notificationIds array instead
+  notificationIds: string[]; // Array of Expo notification identifiers (5min, 3min reminders)
   completedAt: string | null; // ISO 8601 datetime string (YYYY-MM-DDTHH:mm:ss.sssZ) - When marked as completed
   createdAt: string; // ISO 8601 datetime string - When task was created
   updatedAt: string; // ISO 8601 datetime string - Last modification

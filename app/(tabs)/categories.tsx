@@ -1,16 +1,18 @@
-import React, { useCallback } from 'react';
-import { StyleSheet, View, FlatList } from 'react-native';
-import { Text, FAB, useTheme, Snackbar } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useCategoryStore } from '@/store/categoryStore';
-import { Card, LoadingSpinner, EmptyState } from '@/components/ui';
-import { spacing } from '@/constants/spacing';
+import { Card, EmptyState, LoadingSpinner } from '@/components/ui';
 import { iconSize } from '@/constants/dimensions';
+import { spacing } from '@/constants/spacing';
+import { useCategoryStore } from '@/store/categoryStore';
 import type { CategoryWithCount } from '@/types';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { FAB, Snackbar, Text, useTheme } from 'react-native-paper';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function CategoriesScreen() {
+  const { t } = useTranslation(['tasks', 'common']);
   const theme = useTheme();
   const router = useRouter();
 
@@ -61,7 +63,7 @@ export default function CategoriesScreen() {
           </Text>
           <View style={styles.statsRow}>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              {item.taskCount} {item.taskCount === 1 ? 'task' : 'tasks'}
+              {item.taskCount} {item.taskCount === 1 ? t('tasks:title').slice(0, -1).toLowerCase() : t('tasks:title').toLowerCase()}
             </Text>
             {item.activeCount > 0 && (
               <>
@@ -69,7 +71,7 @@ export default function CategoriesScreen() {
                   {' • '}
                 </Text>
                 <Text variant="bodySmall" style={{ color: theme.colors.primary }}>
-                  {item.activeCount} active
+                  {item.activeCount} {t('tasks:list.pending').toLowerCase()}
                 </Text>
               </>
             )}
@@ -80,7 +82,7 @@ export default function CategoriesScreen() {
         {item.isDefault && (
           <View style={[styles.defaultBadge, { backgroundColor: theme.colors.surfaceVariant }]}>
             <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              Default
+              {t('common:categories.default')}
             </Text>
           </View>
         )}
@@ -89,7 +91,7 @@ export default function CategoriesScreen() {
   ), [theme, handleCategoryPress]);
 
   if (loading && categories.length === 0) {
-    return <LoadingSpinner fullScreen message="Loading categories..." />;
+    return <LoadingSpinner fullScreen message={t('tasks:categories')} />;
   }
 
   return (
@@ -97,10 +99,10 @@ export default function CategoriesScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Text variant="headlineMedium" style={styles.title}>
-          Categories
+          {t('tasks:categories')}
         </Text>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          Organize your tasks by category
+          {t('tasks:list.emptyDescription')}
         </Text>
       </View>
 
@@ -108,9 +110,9 @@ export default function CategoriesScreen() {
       {categories.length === 0 ? (
         <EmptyState
           icon="folder-multiple"
-          title="No categories yet"
-          description="Create categories to organize your tasks"
-          actionLabel="Create Category"
+          title={t('common:empty.title')}
+          description={t('common:empty.description')}
+          actionLabel={t('common:actions.create')}
           onAction={handleCreateCategory}
         />
       ) : (
@@ -128,7 +130,7 @@ export default function CategoriesScreen() {
         icon="plus"
         style={[styles.fab, { backgroundColor: theme.colors.primary }]}
         onPress={handleCreateCategory}
-        label="New Category"
+        label={t('common:actions.create')}
       />
 
       {/* Error Snackbar */}
@@ -137,7 +139,7 @@ export default function CategoriesScreen() {
         onDismiss={clearError}
         duration={3000}
         action={{
-          label: 'Dismiss',
+          label: t('common:actions.dismiss'),
           onPress: clearError,
         }}>
         {error}

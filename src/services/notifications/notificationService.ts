@@ -263,6 +263,72 @@ export class NotificationService {
   ): Notifications.Subscription {
     return Notifications.addNotificationResponseReceivedListener(listener);
   }
+
+  /**
+   * Send an immediate test notification (for debugging)
+   */
+  static async sendTestNotification(): Promise<string> {
+    try {
+      const hasPermission = await this.hasPermissions();
+      if (!hasPermission) {
+        throw new Error('Notification permissions not granted');
+      }
+
+      // Schedule notification to trigger in 2 seconds
+      const notificationId = await Notifications.scheduleNotificationAsync({
+        content: {
+          title: '🔔 Test Notification',
+          body: 'If you see this, notifications are working correctly!',
+          data: { type: 'test' },
+          sound: true,
+          priority: Notifications.AndroidNotificationPriority.HIGH,
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+          seconds: 2,
+        } as Notifications.TimeIntervalTriggerInput,
+      });
+
+      console.log('✅ Test notification scheduled:', notificationId);
+      return notificationId;
+    } catch (error) {
+      console.error('Error sending test notification:', error);
+      throw new Error('Failed to send test notification');
+    }
+  }
+
+  /**
+   * Send an instant notification (triggers immediately)
+   */
+  static async sendInstantNotification(
+    title: string,
+    body: string,
+    data?: Record<string, any>
+  ): Promise<string> {
+    try {
+      const hasPermission = await this.hasPermissions();
+      if (!hasPermission) {
+        throw new Error('Notification permissions not granted');
+      }
+
+      const notificationId = await Notifications.scheduleNotificationAsync({
+        content: {
+          title,
+          body,
+          data: data || {},
+          sound: true,
+          priority: Notifications.AndroidNotificationPriority.HIGH,
+        },
+        trigger: null, // null trigger = immediate
+      });
+
+      console.log('✅ Instant notification sent:', notificationId);
+      return notificationId;
+    } catch (error) {
+      console.error('Error sending instant notification:', error);
+      throw new Error('Failed to send instant notification');
+    }
+  }
 }
 
 export default NotificationService;

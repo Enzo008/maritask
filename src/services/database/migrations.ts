@@ -44,11 +44,28 @@ const MIGRATION_V3: Migration = {
   ],
 };
 
+// Migration Version 4: Add notification_ids array support
+const MIGRATION_V4: Migration = {
+  version: 4,
+  description: 'Add notification_ids column for multiple reminders (5min, 3min)',
+  sql: [
+    // Add notification_ids as JSON array string
+    `ALTER TABLE tasks ADD COLUMN notification_ids TEXT DEFAULT '[]';`,
+    // Migrate existing notification_id to notification_ids array
+    `UPDATE tasks SET notification_ids = 
+      CASE 
+        WHEN notification_id IS NOT NULL THEN '["' || notification_id || '"]'
+        ELSE '[]'
+      END;`,
+  ],
+};
+
 // All migrations in order
 export const MIGRATIONS: Migration[] = [
   MIGRATION_V1,
   MIGRATION_V2,
   MIGRATION_V3,
+  MIGRATION_V4,
 ];
 
 /**

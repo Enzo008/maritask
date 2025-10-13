@@ -1,0 +1,26 @@
+{
+  "generic": "Something went wrong",
+  "network": "Network error. Please check your connection.",
+  "notFound": "Not found",
+  "unauthorized": "Unauthorized access",
+  "tasks": {
+    "createFailed": "Failed to create task",
+    "updateFailed": "Failed to update task",
+    "deleteFailed": "Failed to delete task",
+    "loadFailed": "Failed to load tasks",
+    "notFound": "Task not found",
+    "titleRequired": "Title is required"
+  },
+  "notifications": {
+    "permissionDenied": "Notification permissions not granted",
+    "scheduleFailed": "Failed to schedule notification",
+    "sendFailed": "Failed to send notification"
+  },
+  "categories": {
+    "createFailed": "Failed to create category",
+    "updateFailed": "Failed to update category",
+    "deleteFailed": "Failed to delete category",
+    "loadFailed": "Failed to load categories",
+    "notFound": "Category not found"
+  }
+}
