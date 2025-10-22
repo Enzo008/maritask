@@ -2,234 +2,155 @@
 trigger: always_on
 ---
 
-# Structure Rules - Task Manager App
+# Project Structure
 
-## Project Folder Structure
+## Directory Organization
 
 ```
-TaskManager/
-├── app/                        # Expo Router screens (file-based routing)
-│   ├── _layout.tsx            # Root layout with providers
-│   ├── index.tsx              # Home/Dashboard screen
-│   ├── (tabs)/                # Tab navigation group
-│   │   ├── _layout.tsx        # Tab navigator setup
-│   │   ├── today.tsx          # Today's tasks
-│   │   ├── calendar.tsx       # Calendar views
-│   │   ├── categories.tsx     # Categories management
-│   │   └── settings.tsx       # App settings
-│   ├── task/                  # Task-related screens
-│   │   ├── [id].tsx          # Task detail screen
-│   │   ├── create.tsx        # Create new task
-│   │   └── edit/[id].tsx     # Edit existing task
-│   ├── category/              # Category management
-│   │   ├── create.tsx        # Create category
-│   │   └── [id].tsx          # Category detail
-│   └── (modals)/              # Modal screens group
-│       ├── _layout.tsx        # Modal navigator
-│       ├── search.tsx         # Search modal
-│       └── filters.tsx        # Filters modal
-├── src/
-│   ├── components/            # Reusable UI components
-│   │   ├── ui/               # Base UI components
-│   │   │   ├── Button.tsx
-│   │   │   ├── Input.tsx
-│   │   │   ├── Card.tsx
-│   │   │   ├── LoadingSpinner.tsx
-│   │   │   └── index.ts       # Barrel export
-│   │   ├── forms/            # Form-specific components
-│   │   │   ├── TaskForm.tsx
-│   │   │   ├── CategoryForm.tsx
-│   │   │   └── index.ts
-│   │   ├── calendar/         # Calendar components
-│   │   │   ├── CalendarView.tsx
-│   │   │   ├── DayView.tsx
-│   │   │   ├── WeekView.tsx
-│   │   │   ├── MonthView.tsx
-│   │   │   └── index.ts
-│   │   ├── tasks/            # Task-specific components
-│   │   │   ├── TaskItem.tsx
-│   │   │   ├── TaskList.tsx
-│   │   │   ├── TaskCard.tsx
-│   │   │   ├── PriorityBadge.tsx
-│   │   │   └── index.ts
-│   │   └── navigation/       # Navigation components
-│   │       ├── TabBar.tsx
-│   │       └── index.ts
-│   ├── store/               # Zustand state management
-│   │   ├── taskStore.ts     # Tasks state
-│   │   ├── categoryStore.ts # Categories state
-│   │   ├── settingsStore.ts # App settings
-│   │   ├── themeStore.ts    # Theme management
-│   │   └── index.ts         # Store exports
-│   ├── services/            # Data layer & external services
-│   │   ├── database/        # SQLite operations
-│   │   │   ├── schema.ts    # DB schema definitions
-│   │   │   ├── migrations.ts # DB migrations
-│   │   │   ├── taskService.ts # Task CRUD operations
-│   │   │   ├── categoryService.ts # Category operations
-│   │   │   └── index.ts
-│   │   ├── notifications/   # Notification services
-│   │   │   ├── notificationService.ts
-│   │   │   ├── scheduler.ts
-│   │   │   └── index.ts
-│   │   └── storage/         # Storage services
-│   │       ├── secureStorage.ts
-│   │       └── index.ts
-│   ├── hooks/              # Custom React hooks
-│   │   ├── useDatabase.ts  # Database connection hook
-│   │   ├── useTasks.ts     # Tasks data hooks
-│   │   ├── useCategories.ts # Categories data hooks
-│   │   ├── useNotifications.ts # Notifications hook
-│   │   ├── useTheme.ts     # Theme hook
-│   │   └── index.ts
-│   ├── utils/              # Pure utility functions
-│   │   ├── dateUtils.ts    # Date manipulation helpers
-│   │   ├── formatters.ts   # Data formatting
-│   │   ├── validators.ts   # Input validation
-│   │   ├── constants.ts    # App constants
-│   │   └── index.ts
-│   ├── constants/          # App-wide constants
-│   │   ├── colors.ts       # Color palette
-│   │   ├── themes.ts       # Theme definitions
-│   │   ├── dimensions.ts   # Spacing, sizes
-│   │   ├── fonts.ts        # Typography
-│   │   └── index.ts
-│   └── types/              # TypeScript type definitions
-│       ├── task.ts         # Task-related types
-│       ├── category.ts     # Category types
-│       ├── navigation.ts   # Navigation types
-│       ├── database.ts     # Database types
-│       └── index.ts        # Type exports
-├── assets/                 # Static assets
-│   ├── images/            # App images
-│   ├── icons/             # Custom icons
-│   ├── fonts/             # Custom fonts
-│   └── sounds/            # Sound files for notifications
-├── __tests__/             # Test files
-│   ├── components/        # Component tests
-│   ├── hooks/             # Hook tests
-│   ├── services/          # Service tests
-│   └── utils/             # Utility tests
-└── docs/                  # Documentation
-    ├── api.md             # API documentation
-    ├── deployment.md      # Deployment guide
-    └── development.md     # Development guide
+taskmanager/
+├── app/                          # Expo Router screens (file-based routing)
+│   ├── (tabs)/                   # Tab navigation group
+│   │   ├── _layout.tsx           # Tab navigator configuration
+│   │   ├── index.tsx             # Today screen (home)
+│   │   ├── calendar.tsx          # Calendar views
+│   │   ├── categories.tsx        # Category management
+│   │   └── settings.tsx          # App settings
+│   ├── task/                     # Task-related screens
+│   │   ├── [id].tsx              # Task detail (dynamic route)
+│   │   ├── create.tsx            # Create new task
+│   │   └── edit/[id].tsx         # Edit task
+│   ├── category/                 # Category screens
+│   ├── _layout.tsx               # Root layout (providers)
+│   └── modal.tsx                 # Modal example
+│
+├── src/                          # Source code (use @/ alias)
+│   ├── components/               # React components
+│   │   ├── ui/                   # Base UI components (Button, Card, Input, etc.)
+│   │   ├── tasks/                # Task-specific components (TaskItem, TaskList, etc.)
+│   │   ├── calendar/             # Calendar components
+│   │   ├── categories/           # Category components
+│   │   ├── forms/                # Form components
+│   │   ├── filters/              # Filter UI
+│   │   ├── search/               # Search UI
+│   │   ├── settings/             # Settings UI
+│   │   └── navigation/           # Navigation components
+│   │
+│   ├── constants/                # Design system constants
+│   │   ├── colors.ts             # Color palette (light/dark)
+│   │   ├── typography.ts         # Typography scale
+│   │   ├── spacing.ts            # Spacing system (8pt grid)
+│   │   ├── dimensions.ts         # Component dimensions
+│   │   ├── themes.ts             # React Native Paper themes
+│   │   └── index.ts              # Barrel export
+│   │
+│   ├── hooks/                    # Custom React hooks
+│   │   ├── useNotifications.ts   # Notification management
+│   │   ├── useSearch.ts          # Search functionality
+│   │   ├── useFilters.ts         # Filter management
+│   │   └── useSmartLists.ts      # Smart list logic
+│   │
+│   ├── services/                 # Business logic & external services
+│   │   ├── database/             # SQLite operations
+│   │   │   ├── connection.ts     # DB connection singleton
+│   │   │   ├── schema.ts         # SQL schema definitions
+│   │   │   ├── migrations.ts     # Migration system
+│   │   │   ├── taskService.ts    # Task CRUD operations
+│   │   │   └── categoryService.ts # Category CRUD
+│   │   ├── notifications/        # Notification services
+│   │   │   ├── notificationService.ts      # Core notification logic
+│   │   │   └── taskNotificationService.ts  # Task-specific notifications
+│   │   ├── recurrence/           # Recurring task logic
+│   │   └── storage/              # AsyncStorage wrappers
+│   │
+│   ├── store/                    # Zustand state management
+│   │   ├── taskStore.ts          # Task state & actions
+│   │   ├── categoryStore.ts      # Category state
+│   │   ├── themeStore.ts         # Theme state (persisted)
+│   │   └── index.ts              # Barrel export
+│   │
+│   ├── types/                    # TypeScript type definitions
+│   │   ├── task.ts               # Task types & interfaces
+│   │   ├── category.ts           # Category types
+│   │   ├── notification.ts       # Notification types
+│   │   ├── database.ts           # Database row types
+│   │   ├── navigation.ts         # Navigation param types
+│   │   └── index.ts              # Barrel export
+│   │
+│   └── utils/                    # Utility functions
+│       ├── dateUtils.ts          # Date manipulation (date-fns wrappers)
+│       └── index.ts              # Barrel export
+│
+├── assets/                       # Static assets
+│   └── images/                   # Images, icons, splash screens
+│
+├── .kiro/                        # Kiro AI configuration
+│   └── steering/                 # Steering documents (this file)
+│
+├── app.config.ts                 # Expo configuration
+├── tsconfig.json                 # TypeScript configuration
+├── metro.config.js               # Metro bundler config
+├── package.json                  # Dependencies & scripts
+└── README.md                     # Project documentation
 ```
+
+## Key Architectural Patterns
+
+### File-Based Routing (Expo Router)
+- Routes defined by file structure in `app/` directory
+- `(tabs)` = route group (doesn't appear in URL)
+- `[id]` = dynamic route parameter
+- `_layout.tsx` = layout wrapper for nested routes
+
+### Absolute Imports
+- Use `@/` alias for all imports from `src/`
+- Example: `import { Button } from '@/components/ui'`
+- Configured in `tsconfig.json` and `metro.config.js`
+
+### Component Organization
+- **UI components**: Generic, reusable (Button, Card, Input)
+- **Feature components**: Domain-specific (TaskItem, CategoryCard)
+- Each component exports as default and named export
+- Use barrel exports (`index.ts`) for clean imports
+
+### State Management
+- **Zustand stores**: Global state (tasks, categories, theme)
+- **React Hook Form**: Form state (task creation/editing)
+- **Local state**: Component-specific state (useState)
+
+### Data Flow
+1. **UI Component** → calls action from Zustand store
+2. **Store Action** → calls service function
+3. **Service** → performs database operation
+4. **Service** → returns result
+5. **Store** → updates state
+6. **UI** → re-renders with new data
+
+### Database Layer
+- **Connection**: Singleton pattern, single DB instance
+- **Services**: CRUD operations for each entity
+- **Migrations**: Version-controlled schema changes
+- **Transactions**: Used for multi-step operations
+
+### Type Safety
+- Strict TypeScript mode enabled
+- No `any` types allowed
+- Explicit return types on functions
+- Zod schemas for runtime validation
 
 ## Naming Conventions
 
-### Files & Folders
-- **Components**: PascalCase (TaskItem.tsx)
-- **Hooks**: camelCase with 'use' prefix (useTasks.ts)
-- **Services**: camelCase with service suffix (taskService.ts)
-- **Utils**: camelCase descriptive names (dateUtils.ts)
-- **Types**: camelCase with .ts extension (task.ts)
-- **Screens**: camelCase for routes ([id].tsx, create.tsx)
-- **Folders**: kebab-case or camelCase consistently
+- **Files**: PascalCase for components (`TaskItem.tsx`), camelCase for utilities (`dateUtils.ts`)
+- **Components**: PascalCase (`TaskItem`, `Button`)
+- **Functions**: camelCase (`createTask`, `formatDate`)
+- **Constants**: SCREAMING_SNAKE_CASE for true constants, camelCase for objects
+- **Types/Interfaces**: PascalCase (`Task`, `CreateTaskInput`)
+- **Stores**: camelCase with "Store" suffix (`taskStore`, `themeStore`)
 
-### Component Structure
-```typescript
-// TaskItem.tsx
-interface TaskItemProps {
-  task: Task;
-  onToggle: (id: string) => void;
-  onEdit: (id: string) => void;
-  onDelete: (id: string) => void;
-}
+## Code Organization Rules
 
-export const TaskItem: React.FC<TaskItemProps> = ({ 
-  task, 
-  onToggle, 
-  onEdit, 
-  onDelete 
-}) => {
-  // Component logic
-  return (
-    // JSX
-  );
-};
-
-export default TaskItem;
-```
-
-### Hook Structure
-```typescript
-// useTasks.ts
-export const useTasks = () => {
-  // Hook logic
-  return {
-    tasks,
-    createTask,
-    updateTask,
-    deleteTask,
-    toggleTask,
-    loading,
-    error
-  };
-};
-```
-
-### Service Structure
-```typescript
-// taskService.ts
-export class TaskService {
-  static async create(task: CreateTaskInput): Promise<Task> {
-    // Implementation
-  }
-  
-  static async update(id: string, updates: UpdateTaskInput): Promise<Task> {
-    // Implementation
-  }
-  
-  // More methods
-}
-```
-
-## Import/Export Rules
-
-### Absolute Imports Configuration
-```typescript
-// tsconfig.json paths
-{
-  "paths": {
-    "@/*": ["./src/*"],
-    "@/components/*": ["./src/components/*"],
-    "@/hooks/*": ["./src/hooks/*"],
-    "@/services/*": ["./src/services/*"],
-    "@/store/*": ["./src/store/*"],
-    "@/types/*": ["./src/types/*"],
-    "@/utils/*": ["./src/utils/*"],
-    "@/constants/*": ["./src/constants/*"]
-  }
-}
-```
-
-### Import Order
-1. React & React Native
-2. Third-party libraries
-3. Internal absolute imports (@/)
-4. Relative imports (./ ../)
-5. Type imports (separate section)
-
-```typescript
-import React from 'react';
-import { View, Text } from 'react-native';
-import { format } from 'date-fns';
-
-import { Button } from '@/components/ui';
-import { useTasks } from '@/hooks';
-import { TaskService } from '@/services/database';
-
-import { TaskItem } from './TaskItem';
-import { styles } from './styles';
-
-import type { Task, Category } from '@/types';
-```
-
-## Code Organization Principles
-
-1. **Single Responsibility**: Each file has one clear purpose
-2. **Barrel Exports**: Use index.ts files for clean imports
-3. **Co-location**: Related files stay close together
-4. **Layered Architecture**: Clear separation of concerns
-5. **Feature-based Grouping**: Group by feature when it makes sense
+1. **One component per file** (except small related components)
+2. **Barrel exports** for clean imports (`index.ts` in each directory)
+3. **Co-locate related files** (component + styles + tests)
+4. **Separate concerns**: UI components don't contain business logic
+5. **Services are pure functions**: No side effects except DB/API calls
+6. **Hooks for reusable logic**: Extract common patterns into custom hooks

@@ -3,8 +3,8 @@
  * Singleton pattern for SQLite database connection
  */
 
-import * as SQLite from 'expo-sqlite';
 import type { DatabaseConnection } from '@/types';
+import * as SQLite from 'expo-sqlite';
 import { runMigrations } from './migrations';
 
 let databaseInstance: DatabaseConnection | null = null;
@@ -24,10 +24,10 @@ export async function getDatabase(): Promise<DatabaseConnection> {
     databaseInstance = await SQLite.openDatabaseAsync('taskmanager.db');
     
     // Enable foreign keys
-    await databaseInstance.execAsync('PRAGMA foreign_keys = ON;');
+    await databaseInstance.runAsync('PRAGMA foreign_keys = ON');
     
     // Enable Write-Ahead Logging for better performance
-    await databaseInstance.execAsync('PRAGMA journal_mode = WAL;');
+    await databaseInstance.runAsync('PRAGMA journal_mode = WAL');
     
     // Run migrations
     await runMigrations(databaseInstance);
@@ -67,11 +67,11 @@ export async function executeTransaction(
   const db = await getDatabase();
   
   try {
-    await db.execAsync('BEGIN TRANSACTION;');
+    await db.runAsync('BEGIN TRANSACTION');
     await callback(db);
-    await db.execAsync('COMMIT;');
+    await db.runAsync('COMMIT');
   } catch (error) {
-    await db.execAsync('ROLLBACK;');
+    await db.runAsync('ROLLBACK');
     throw error;
   }
 }
@@ -131,6 +131,6 @@ export async function getDatabaseStats(): Promise<{
  */
 export async function vacuumDatabase(): Promise<void> {
   const db = await getDatabase();
-  await db.execAsync('VACUUM;');
+  await db.runAsync('VACUUM');
   console.log('Database vacuumed successfully');
 }

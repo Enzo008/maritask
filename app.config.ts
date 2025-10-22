@@ -5,25 +5,33 @@ export default {
         version: "1.0.0",
         orientation: "portrait",
         icon: "./assets/images/icon.png",
-        userInterfaceStyle: "automatic", // Light/Dark mode
-        splash: {
-            image: "./assets/images/icon.png", // Using icon as splash temporarily
-            resizeMode: "contain",
-            backgroundColor: "#2196F3"
-        },
+        scheme: "taskmanager",
+        userInterfaceStyle: "automatic",
+        newArchEnabled: true,
         assetBundlePatterns: [
             "**/*"
         ],
+        extra: {
+            eas: {
+                projectId: "daa23b8a-8405-45e8-91d6-9b51ba83dbff"
+            }
+        },
         ios: {
             supportsTablet: true
         },
         android: {
+            package: "com.taskmanager.app",
             adaptiveIcon: {
-            foregroundImage: "./assets/images/adaptive-icon.png",
-            backgroundColor: "#FFFFFF"
-            }
+                backgroundColor: "#E6F4FE",
+                foregroundImage: "./assets/images/android-icon-foreground.png",
+                backgroundImage: "./assets/images/android-icon-background.png",
+                monochromeImage: "./assets/images/android-icon-monochrome.png"
+            },
+            edgeToEdgeEnabled: true,
+            predictiveBackGestureEnabled: false
         },
         web: {
+            output: "static",
             favicon: "./assets/images/favicon.png"
         },
         plugins: [
@@ -32,16 +40,21 @@ export default {
             "expo-secure-store",
             "expo-notifications",
             [
-            "expo-notifications",
-            {
-                icon: "./assets/images/notification-icon.png",
-                color: "#ffffff"
-            }
+                "expo-splash-screen",
+                {
+                    image: "./assets/images/splash-icon.png",
+                    imageWidth: 200,
+                    resizeMode: "contain",
+                    backgroundColor: "#ffffff",
+                    dark: {
+                        backgroundColor: "#000000"
+                    }
+                }
             ]
         ],
-        scheme: "taskmanager",
         experiments: {
-            typedRoutes: true
+            typedRoutes: true,
+            reactCompiler: true
         }
     }
 };
