@@ -3,7 +3,7 @@
 ## Directory Organization
 
 ```
-taskmanager/
+maritask/
 ├── app/                          # Expo Router screens (file-based routing)
 │   ├── (tabs)/                   # Tab navigation group
 │   │   ├── _layout.tsx           # Tab navigator configuration

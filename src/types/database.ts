@@ -121,7 +121,7 @@ export interface DatabaseOptions {
 
 // Default database options
 export const DEFAULT_DATABASE_OPTIONS: DatabaseOptions = {
-  name: 'taskmanager.db',
+  name: 'maritask.db',
   version: 1,
   enableForeignKeys: true,
   enableWAL: true,

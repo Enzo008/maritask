@@ -21,7 +21,7 @@ export async function getDatabase(): Promise<DatabaseConnection> {
     console.log('Opening database connection...');
     
     // Open database
-    databaseInstance = await SQLite.openDatabaseAsync('taskmanager.db');
+    databaseInstance = await SQLite.openDatabaseAsync('maritask.db');
     
     // Enable foreign keys
     await databaseInstance.runAsync('PRAGMA foreign_keys = ON');

@@ -122,14 +122,12 @@ export async function runMigrations(db: DatabaseConnection): Promise<void> {
       const sqlStatements = Array.isArray(migration.sql) ? migration.sql : [migration.sql];
 
       for (const sql of sqlStatements) {
-        // Split by semicolon and execute each statement separately
-        const statements = sql
-          .split(';')
-          .map(s => s.trim())
-          .filter(s => s.length > 0);
-
-        for (const statement of statements) {
-          await db.runAsync(statement);
+        const trimmedSql = sql.trim();
+        if (trimmedSql.length > 0) {
+          // Execute each statement directly without splitting
+          // Remove trailing semicolon if present
+          const cleanSql = trimmedSql.endsWith(';') ? trimmedSql.slice(0, -1) : trimmedSql;
+          await db.runAsync(cleanSql);
         }
       }
 

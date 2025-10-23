@@ -1,11 +1,11 @@
 export default {
     expo: {
-        name: "TaskManager",
-        slug: "taskmanager",
+        name: "Maritask",
+        slug: "maritask",
         version: "1.0.0",
         orientation: "portrait",
         icon: "./assets/images/icon.png",
-        scheme: "taskmanager",
+        scheme: "maritask",
         userInterfaceStyle: "automatic",
         newArchEnabled: true,
         assetBundlePatterns: [
@@ -13,14 +13,14 @@ export default {
         ],
         extra: {
             eas: {
-                projectId: "daa23b8a-8405-45e8-91d6-9b51ba83dbff"
+                projectId: "3a4c431e-5657-4550-a88f-468a709d2760"
             }
         },
         ios: {
             supportsTablet: true
         },
         android: {
-            package: "com.taskmanager.app",
+            package: "com.maritask.app",
             adaptiveIcon: {
                 backgroundColor: "#E6F4FE",
                 foregroundImage: "./assets/images/android-icon-foreground.png",

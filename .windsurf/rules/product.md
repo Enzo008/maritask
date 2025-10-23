@@ -4,7 +4,7 @@ trigger: always_on
 
 # Product Overview
 
-## TaskManager - Personal Task Management App
+## Maritask - Personal Task Management App
 
 A mobile-first task management application built with React Native and Expo, designed to help users organize their daily tasks, manage priorities, and stay productive.
 
