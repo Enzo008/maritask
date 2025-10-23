@@ -41,3 +41,10 @@ app-example
 # generated native folders
 /ios
 /android
+
+# IDE specific folders (Kiro, Windsurf, Cursor, etc.)
+.kiro/
+.windsurf/
+.cursor/
+.vscode/
+.idea/
